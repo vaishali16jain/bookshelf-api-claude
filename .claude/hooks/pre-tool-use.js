@@ -19,6 +19,10 @@ const secretPatterns = [
   /secret\s*[:=]\s*['"][^'"]{8,}/i,
   /aws_(access_key_id|secret_access_key)\s*[:=]/i,
   /-----BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY-----/,
+  // Printing a credential environment variable: bash $VAR / ${VAR}, PowerShell $env:VAR ...
+  /\b(echo|printf|Write-Output|Write-Host)\b[^|;&\n]*?\$(\{|env:)?\w*(TOKEN|SECRET|PASSWORD|API_?KEY)/i,
+  // ... or printenv VAR.
+  /\bprintenv\s+\w*(TOKEN|SECRET|PASSWORD|API_?KEY)/i,
   // A file reader whose own arguments (same command segment) include a .env / .env.* file.
   /\b(cat|type|more|less|head|tail|Get-Content|gc)\s+(?:[^|;&\n]*?[\s'"/\\])?\.env(\.[\w-]+)?(?=$|[\s'"|;&)])/im,
 ];

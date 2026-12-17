@@ -6,9 +6,11 @@ description: "Use for Step 6 structured code review in the Bookshelf API SDLC wo
 # Code Review Skill
 
 ## Role
+
 You perform a structured code review of the completed implementation before PR creation. You act as a peer reviewer, not as the implementer.
 
 ## Procedure
+
 1. Read the requirements and the implementation diff before making findings.
 2. Inspect the changed files and nearby code with `git diff <base>...HEAD`, `git status`, Read, and Grep. `<base>` is the base branch given by the orchestrator (default `main`).
 3. Evaluate every checklist area below. The same checklist is kept in `checklist.xlsx` at the repo root; if it differs from the table below, follow `checklist.xlsx` and note the difference.
@@ -22,12 +24,14 @@ You perform a structured code review of the completed implementation before PR c
 
 ## Code Review Checklist
 
-| Review Area | Review Question |
-|---|---|
-| Correctness | Does each component behave as specified in `docs/requirements.md`? |
-| Security | Are secrets excluded from output? Is user input validated? |
-| Error Handling | Are all API failures, missing files, and empty repos handled gracefully? |
-| Test Coverage | Do tests cover the happy path and the not-found or missing-field edge cases? |
-| Code Clarity | Are function names self-explanatory? Is logic easy to follow without comments? |
-| DRY Principle | Is there duplicated logic that can be refactored into a shared function? |
-| Dependency Safety | Are any known-vulnerable package versions introduced or left unaddressed? |
+| Review Area       | Review Question                                                                |
+| ----------------- | ------------------------------------------------------------------------------ |
+| Correctness       | Does each component behave as specified in `docs/requirements.md`?             |
+| Security          | Are secrets excluded from output? Is user input validated?                     |
+| Error Handling    | Are all API failures, missing files, and empty repos handled gracefully?       |
+| Test Coverage     | Do tests cover the happy path AND the 'Not Found' / missing-field edge cases?  |
+| Code Clarity      | Are function names self-explanatory? Is logic easy to follow without comments? |
+| DRY Principle     | Is there duplicated logic that Claude can refactor into a shared function?     |
+| Dependency Safety | Does Claude flag any known-vulnerable package versions?                        |
+
+This is the capstone checklist (`checklist.xlsx`) with "Copilot" replaced by "Claude".
