@@ -348,10 +348,16 @@ fields have no getters, so the JSON response shape is unchanged):
 - `title: String` (unchanged, required, max 255)
 - `author: String` (unchanged, required, max 255)
 - `normalizedTitle: String` (new, private; `title` lower-cased via
-  `Locale.ROOT`, set by `@PrePersist`/`@PreUpdate`, not nullable)
+  `Locale.ROOT`, set by `@PrePersist`/`@PreUpdate`; **nullable at the DB
+  level** — see Step 3 design review, 2026-12-28, finding #1)
 - `normalizedAuthor: String` (new, private; `author` lower-cased via
-  `Locale.ROOT`, set by `@PrePersist`/`@PreUpdate`, not nullable)
-- Table-level constraint: `UNIQUE (normalized_title, normalized_author)`
+  `Locale.ROOT`, set by `@PrePersist`/`@PreUpdate`; **nullable at the DB
+  level**, same reason)
+- Table-level constraint: `UNIQUE (normalized_title, normalized_author)`.
+  H2 (like standard ANSI SQL) treats `NULL` as distinct from any other value
+  in a unique constraint, so rows with a `NULL` normalized column never
+  conflict with each other or with normalized rows — this is what makes the
+  nullable column safe (see below).
 
 Normalization is case-folding only (matches the US-102/US-106
 case-insensitive requirement exactly); it does not trim whitespace or
@@ -359,6 +365,31 @@ otherwise change matching semantics, since no requirement calls for that.
 
 ### Testability and risks
 
+- **Why the normalized columns must be nullable (Step 3 design review,
+  2026-12-28, finding #1):** the dev/prod datasource is the persistent,
+  file-based `./data/bookshelf` H2 database
+  (`spring.jpa.hibernate.ddl-auto=update`), not a fresh database per run —
+  it already contains rows from exercising US-101/US-102 today. If
+  `normalized_title`/`normalized_author`
+  were declared `nullable = false`, Hibernate's schema update would emit
+  `ALTER TABLE BOOK ADD COLUMN ... NOT NULL` against a non-empty table with
+  no default value for the new columns, which fails at startup on any
+  database file that already has at least one row (H2, like most SQL
+  engines, rejects adding a `NOT NULL` column to existing rows without a
+  default). Declaring the columns nullable avoids this: existing rows get
+  `NULL` in the two new columns until they are next inserted or updated
+  (whichever happens first triggers `@PrePersist`/`@PreUpdate` and populates
+  them). Because H2 treats `NULL` as distinct in a unique constraint,
+  pre-existing rows with `NULL` normalized columns do not conflict with each
+  other or with newly normalized rows, so the constraint still behaves
+  correctly for all newly written data — only already-existing legacy rows
+  are temporarily outside DB-level enforcement until they're next written,
+  which is acceptable because the pre-check already covers the sequential
+  case for them, and no path in this codebase creates duplicates any other
+  way. (Note: by the same reasoning, test suites are unaffected — they use
+  `ddl-auto=create-drop` against a fresh in-memory database, so this failure
+  mode cannot reproduce in `mvn test`, only against the real
+  `./data/bookshelf` file, which already exists in this workspace today.)
 - **Unit-testable in isolation:** `GlobalExceptionHandler`'s new handler is
   a pure function of a `DataIntegrityViolationException` and can be unit
   tested directly (construct the exception, call the handler method, assert
@@ -388,7 +419,23 @@ otherwise change matching semantics, since no requirement calls for that.
   remains the only test that validates the end-to-end guarantee (exactly
   one success, one `400`, no duplicate row in `GET /books`); it is
   inherently timing-sensitive, so it should assert on outcomes (exactly one
-  `201`, exactly one `400`) rather than call order.
+  `201`, exactly one `400`) rather than call order. **Made more specific by
+  Step 3 design review, 2026-12-28, finding #4:** "two threads calling
+  simultaneously" is not by itself enough to reliably hit the race window —
+  if the two requests happen to be scheduled such that one fully completes
+  (including its `save()`) before the other starts, the pre-check alone
+  rejects the second one and the DB-constraint path is never actually
+  exercised, so the test would pass without ever proving the thing it's
+  meant to prove. The test must force both threads past the pre-check
+  before either reaches `save()`, e.g. with a `CountDownLatch`/
+  `CyclicBarrier` that both threads await immediately after the pre-check
+  (or, for an HTTP-level test, two requests submitted via an
+  `ExecutorService` with both `Future`s started before either is joined),
+  so the save-time race is deterministically forced rather than merely
+  hoped for. The default Spring Boot HikariCP pool (10 connections) is
+  already large enough for two concurrent connections, so no datasource
+  configuration change is needed for the test to issue two real, concurrent
+  DB writes.
 - **Risk — blanket exception mapping:** the new handler catches _any_
   `DataIntegrityViolationException` application-wide and reports it as
   `"record already exist"`. Today the only unique constraint in the schema
@@ -403,6 +450,23 @@ otherwise change matching semantics, since no requirement calls for that.
   this holds today; a future bulk-update feature would need to recompute
   the normalized columns explicitly, since `@PrePersist`/`@PreUpdate` do
   not fire for bulk/native JPQL updates.
+- **Transaction/rollback safety confirmed (Step 3 design review,
+  2026-12-28, finding #3):** `BookService` is not (and does not need to be)
+  `@Transactional`. `bookRepository.save(...)` is itself a self-contained
+  transactional call (Spring Data JPA's `SimpleJpaRepository` methods are
+  `@Transactional` by default), so the insert, the constraint check, and any
+  rollback all happen inside that single `save()` call. `Book.id` uses
+  `@GeneratedValue(strategy = GenerationType.UUID)` (an in-memory generator,
+  not a DB identity column), so Hibernate is not forced to flush early to
+  obtain the id — but regardless of whether the actual `INSERT` happens
+  immediately or at that transaction's commit, both occur inside the same
+  `save()` call, so a constraint violation is always thrown synchronously
+  out of `save()` and translated to `DataIntegrityViolationException` before
+  control returns to `BookService`/`BookController`. There is no wider
+  transaction for the violation to taint and no code runs after `save()` on
+  the failing path, so there is no `UnexpectedRollbackException` or partial-
+  commit risk, and the `GlobalExceptionHandler` addition reliably turns this
+  into a `400` instead of a `500`. No design change required.
 - No change to deployment model, storage technology, or any existing
   endpoint's success path; `BookController` and `BookService` source stays
   untouched in this story except for the DB write already going through
