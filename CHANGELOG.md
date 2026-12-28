@@ -2,6 +2,55 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased] — US-106: Enforce unique book constraint at DB level
+
+### Added
+
+- Database-level unique constraint on the normalized (`title`, `author`)
+  pair via new nullable shadow columns (`normalizedTitle`/`normalizedAuthor`)
+  on `Book`, populated by a single `normalize()` method on `@PrePersist`/
+  `@PreUpdate`, with `@UniqueConstraint(columnNames = {"normalized_title",
+"normalized_author"})` on `@Table`. Closes the US-102 check-then-act race
+  where two concurrent duplicate `POST /books` requests could both pass the
+  application-level pre-check and create two rows.
+- `GlobalExceptionHandler` now maps `DataIntegrityViolationException` (a
+  duplicate that slips past the pre-check under a race) to the same
+  `400 Bad Request` / `{"message": "record already exist"}` contract as the
+  existing pre-check rejection; the API never returns `500` for a
+  duplicate, whether caught by the pre-check or the DB constraint.
+- Test-scope dependency `spring-boot-starter-data-jpa-test` (BOM-managed,
+  no explicit version), required for Spring Boot 4.0.8's modularized
+  `@DataJpaTest` support used by the new repository test.
+- New tests: `BookRepositoryTest` (distinct-book save, real H2
+  unique-index-violation duplicate save), `BookConcurrencyTest`
+  (`CyclicBarrier`-forced genuinely concurrent duplicate `POST`s, asserting
+  exactly one `201`/one `400` and exactly one surviving row), and
+  `GlobalExceptionHandlerTest` (`DataIntegrityViolationException` → `400`
+  mapping); extended `BookServiceTest` with a mocked race-propagation test.
+
+### Changed
+
+- None to `BookController` or `BookService` — this story is a
+  persistence-layer and exception-handling change only; the existing
+  `POST /books` success and pre-check-duplicate contracts are unchanged.
+
+### Verification
+
+- `mvn test` (full suite): 45 JUnit 5 tests + 7 TestNG (Selenium functional)
+  tests = 52 total, 0 failures, 0 errors, 0 skipped.
+- `BookConcurrencyTest` was run 12 times total across implementation, code
+  review, and verification; every run produced exactly one `201` and one
+  `400`, a genuine H2 unique-index violation in the Hibernate log, and
+  exactly one surviving row on follow-up `GET /books` — no flakiness
+  observed.
+- No regression found in the pre-existing `BookControllerTest` (24 tests)
+  or `BookApiFunctionalTest` (7 tests) suites.
+- Two pre-existing, non-blocking OSV advisory matches
+  (`tomcat-embed-core`, `httpclient5`) were traced to dependencies pinned
+  before this story and are tracked as a separate maintenance follow-up;
+  they do not block this change. See `docs/review.md` and `docs/verify.md`
+  for full detail.
+
 ## [Unreleased] — US-102: Filter, update, and delete books
 
 ### Added
