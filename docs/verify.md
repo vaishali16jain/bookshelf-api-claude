@@ -390,3 +390,160 @@ coverage or document-quality inconsistency was found.
 
 **Step 7 result: PASS. Step 8 was not invoked.** No POM, production source,
 test source, or other documentation was changed in this verification run.
+
+## 2026-12-28 - SCRUM-6 / US-106 (Enforce unique book constraint at DB level)
+
+Status: **Complete - ready for Step 8**
+
+Reviewed `docs/requirements.md` § US-106, `docs/architecture.md` § US-106,
+`docs/design-review.md` § "2026-12-28 — SCRUM-6 / US-106",
+`docs/impl-plan.md` § "US-106 tasks", and `docs/review.md` § "2026-12-28 -
+SCRUM-6 / US-106" (Step 6, no blockers) before verifying, then independently
+re-ran the test suites rather than taking the prior narrative at face value.
+No production code, test code, or dependency was changed in this step; no
+coverage gap was found, so no test was added.
+
+### Source inspected
+
+- `src/main/java/com/example/bookshelf/model/Book.java` — nullable
+  `normalizedTitle`/`normalizedAuthor` (`@Column(nullable = true)`), a single
+  `normalize()` method handling both `@PrePersist`/`@PreUpdate`, and
+  `@Table(uniqueConstraints = @UniqueConstraint(columnNames =
+{"normalized_title", "normalized_author"}))` — matches the approved design
+  exactly.
+- `src/main/java/com/example/bookshelf/exception/GlobalExceptionHandler.java`
+  — `handleDataIntegrityViolation` returns `400` with
+  `new ErrorResponse(new DuplicateBookException().getMessage())`, reusing the
+  exact string rather than a second literal.
+- `src/main/java/com/example/bookshelf/service/BookService.java` — `create`
+  still does pre-check-then-`save()` with no try/catch; confirmed byte-for-byte
+  unchanged from US-102, as the architecture requires.
+- `src/test/java/com/example/bookshelf/service/BookServiceTest.java`,
+  `src/test/java/com/example/bookshelf/exception/GlobalExceptionHandlerTest.java`,
+  `src/test/java/com/example/bookshelf/repository/BookRepositoryTest.java`,
+  `src/test/java/com/example/bookshelf/controller/BookConcurrencyTest.java`,
+  `src/test/java/com/example/bookshelf/controller/BookControllerTest.java`.
+
+## US-106 verification matrix
+
+| Acceptance criterion (`docs/requirements.md` § US-106)                                                                                            | Verification                                                                                                                                                                                                                                                                                                                  | Result |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Unique `title`/`author` still succeeds and persists, unchanged `201` response                                                                     | `BookRepositoryTest.savingDistinctBooksSucceeds`; `BookControllerTest.createBookReturns201` and `getAllBooksWithNoFilterReturnsEverything`                                                                                                                                                                                    | Pass   |
+| Duplicate (including case-only) rejected by the pre-check path with `400`/`"record already exist"`                                                | `BookServiceTest.createThrowsDuplicateBookExceptionWhenAlreadyExists`; `BookControllerTest.createDuplicateBookReturns400`                                                                                                                                                                                                     | Pass   |
+| Duplicate that slips past the pre-check is rejected by the DB constraint, mapped to the same `400`/`"record already exist"` contract, never `500` | `BookRepositoryTest.savingCaseInsensitiveDuplicateViolatesUniqueConstraint` (real H2 constraint); `BookServiceTest.createPropagatesDataIntegrityViolationWhenRaceSlipsPastPreCheck` (mocked race, deterministic); `GlobalExceptionHandlerTest.dataIntegrityViolationMapsToBadRequestWithDuplicateMessage` (handler unit test) | Pass   |
+| Under two genuinely concurrent `POST /books` requests for the same title/author, exactly one succeeds and one returns `400`, never `500`          | `BookConcurrencyTest.concurrentCreatesForSameBookYieldExactlyOneSuccess` — forces both requests past the pre-check via a `CyclicBarrier(2)` before either reaches `save()`                                                                                                                                                    | Pass   |
+| After a concurrent duplicate attempt, `GET /books` shows exactly one row for that title/author                                                    | Same `BookConcurrencyTest` test, final `GET /books` assertion (`$.length()` == 1, matching title/author)                                                                                                                                                                                                                      | Pass   |
+| Distinct books still save correctly (no regression)                                                                                               | `BookRepositoryTest.savingDistinctBooksSucceeds`; `BookControllerTest.createBookReturns201`, `getAllBooksWithNoFilterReturnsEverything` (two genuinely distinct books, asserted present)                                                                                                                                      | Pass   |
+| All existing tests continue to pass; no `500` observed on any duplicate-creation path                                                             | Full `mvn test` run below — 0 failures/errors across all suites                                                                                                                                                                                                                                                               | Pass   |
+
+No test-generation gap was found: all three required automated-test
+categories from the requirements ((a) pre-check rejection, (b) DB-constraint
+rejection, (c) no regression for distinct books) already have dedicated,
+independently-confirmed tests, so no additional test was written in this
+step.
+
+## Execution evidence
+
+Environment: Maven on Windows 11, Java 17.0.2 runtime reported by the Spring
+Boot test banners, Spring Boot 4.0.8 / Hibernate ORM 7.2.24.Final / H2
+2.4.240, compiler target `--release 17`.
+
+| Command                                                                                                                  | Result                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mvn -Dtest='BookServiceTest,GlobalExceptionHandlerTest,BookRepositoryTest,BookConcurrencyTest,BookControllerTest' test` | Pass - 17 + 1 + 2 + 1 + 24 = 45 tests; 0 failures, 0 errors, 0 skipped (surefire `.txt` reports read directly per class)                                                                                                                                                                                            |
+| `mvn test -Dtest='!BookApiFunctionalTest'`                                                                               | Pass - 45 JUnit 5 tests (17 service + 24 controller + 1 handler + 2 repository + 1 concurrency), 0 failures/errors/skipped; TestNG `TestSuite` execution reported 0 tests, as expected with the Selenium class excluded                                                                                             |
+| `mvn test` (full suite, including `BookApiFunctionalTest`)                                                               | Pass - 45 JUnit 5 tests + 7 TestNG tests (`TestSuite`), 0 failures, 0 errors, 0 skipped. Included deliberately in this verification pass (beyond the minimum ask) to get a complete regression picture since the Selenium browser run is quick in this environment; it opens a visible Chrome window as documented. |
+
+All counts match `docs/implementation.md`'s and `docs/review.md`'s reported
+totals exactly (17 service / 1 handler / 2 repository / 1 concurrency / 24
+controller; 45 JUnit total). The Hibernate log for the `BookRepositoryTest`
+and `BookConcurrencyTest` runs shows the real H2 unique-index violation firing
+(`Unique index or primary key violation: "PUBLIC.CONSTRAINT_1F INDEX
+PUBLIC.CONSTRAINT_INDEX_1 ON PUBLIC.BOOK(NORMALIZED_TITLE ...,
+NORMALIZED_AUTHOR ...)"`), confirming the DB constraint is real and firing,
+not merely declared. No `500`-level response was observed in any run.
+
+**Surefire-report caveat observed during this verification (not a defect):**
+a single-class `mvn -Dtest=BookConcurrencyTest test` invocation runs the
+class under both the JUnit 5 provider (the real execution, reported first in
+the console with the Spring Boot banner and `Tests run: 1, ... Time elapsed:
+~13s`) and the project's separately-configured TestNG provider (which finds
+no TestNG tests in that JUnit 5 class and reports `Tests run: 0`). The TestNG
+provider's empty result overwrites
+`target/surefire-reports/com.example.bookshelf.controller.BookConcurrencyTest.txt`
+on disk afterward, so reading only the final `.txt` file for a single-class
+run can misleadingly show `Tests run: 0`. This verification used the full
+console output (and the full-suite run, where the real result is not
+overwritten) rather than trusting the lone `.txt` file, to avoid
+misattributing this to a test failure. This is the same dual-provider
+behavior noted in `docs/review.md`'s historical LOW-2 finding; it is a
+reporting artifact of this project's JUnit+TestNG Surefire configuration, not
+a US-106 defect.
+
+## Concurrency re-run (flakiness check)
+
+Per the orchestrator's request, `BookConcurrencyTest` was re-run 3 additional
+times in complete, separate `mvn` invocations (beyond the 9 runs already
+recorded across implementation and code review), reading the real per-run
+console output each time:
+
+| Run | Result                                                                                   | Real constraint fired?                 |
+| --- | ---------------------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.23 s`; BUILD SUCCESS | Yes (H2 unique-index violation logged) |
+| 2   | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.15 s`; BUILD SUCCESS | Yes                                    |
+| 3   | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.15 s`; BUILD SUCCESS | Yes                                    |
+
+All 3 independent runs produced exactly one `201` and one `400`, exactly one
+surviving row in the follow-up `GET /books`, and a genuine H2 unique-index
+violation in the Hibernate log each time (not merely a mocked outcome). No
+flakiness was observed across these 3 runs, or across the 9 prior runs
+recorded in `docs/implementation.md`/`docs/review.md` — 12 total observed
+runs, all consistent.
+
+## Regression check (US-101/US-102)
+
+| Suite                                                                   | Result                                                                                                                                                           |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BookServiceTest` (17 tests: 16 US-101/US-102 + 1 new US-106 race test) | Pass - 0 failures/errors/skipped                                                                                                                                 |
+| `BookControllerTest` (24 tests, all pre-existing, unchanged by US-106)  | Pass - 0 failures/errors/skipped; includes `createBookReturns201`, `createDuplicateBookReturns400`, filter/update/delete/malformed-JSON cases from US-101/US-102 |
+| `BookApiFunctionalTest` (7 TestNG tests, Selenium, unchanged by US-106) | Pass - 0 failures/errors/skipped                                                                                                                                 |
+
+No regression was found. `BookController` and `BookService` have zero source
+changes in this story (confirmed by reading both files above), so no US-102
+behavior was at risk; the passing results confirm this empirically as well as
+by inspection.
+
+## Document quality cross-check
+
+| Check                                            | Result                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requirements vs. architecture                    | Pass - the architecture's shadow-column/`@UniqueConstraint` design and `GlobalExceptionHandler` mapping satisfy every US-106 functional requirement and acceptance criterion; the "exact mechanism... left to implementation" delegation is honored, not exceeded                                                                                                |
+| Architecture vs. design review                   | Pass - all four design-review findings (nullable columns, blanket-exception-mapping risk accepted, transaction/rollback safety confirmed, concurrency-test synchronization requirement) are reflected in the current architecture text                                                                                                                           |
+| Design review vs. implementation                 | Pass - nullable `@Column(nullable = true)` fields and the `CyclicBarrier`-forced concurrency test exist in source exactly as the design review required; verified directly, not merely asserted                                                                                                                                                                  |
+| Implementation vs. implementation plan           | Pass - all 10 plan tasks are marked complete/verified and each has a corresponding file change or inspection confirmed by reading the diff and source                                                                                                                                                                                                            |
+| Implementation vs. code review                   | Pass - the review's independently re-run counts (17/1/2/1/24, 9 total concurrency runs) match this verification's own re-run counts exactly; no discrepancy found                                                                                                                                                                                                |
+| Code review's carried-forward dependency finding | Noted, not re-audited in this step - `docs/review.md`'s INFO-1 (2 pre-existing OSV matches in `tomcat-embed-core`/`httpclient5`, both predating this story and outside its approved no-new-dependency scope) is explicitly flagged as non-blocking for Step 7 by the reviewer; this verification did not change dependencies and defers to that review's tracing |
+| Routes/response contract                         | Pass - no route, request, or response shape changed; `Book`'s two new fields have no getters, confirmed in source, so the JSON shape is unchanged                                                                                                                                                                                                                |
+
+No contradiction was found between what was approved (requirements/design
+review), what was designed (architecture), what was planned (impl-plan), what
+was implemented (implementation.md and source), and what was reviewed
+(review.md).
+
+## Changed files in Step 7
+
+None. This verification run added no test, changed no production source, and
+only appended to `docs/verify.md`.
+
+## Final result
+
+**Pass.** US-106 is verified: every acceptance criterion in
+`docs/requirements.md` § US-106 maps to a specific, independently re-run,
+passing, named test; the full test suite (45 JUnit 5 + 7 TestNG, 52 total)
+passes with zero failures/errors/skips; `BookConcurrencyTest` was confirmed
+non-flaky across 3 additional independent runs (12 total observed runs
+across this project's history, all consistent); no regression was found in
+US-101/US-102 coverage; and all six SDLC documents for US-106 are internally
+consistent. The one pre-existing, non-US-106 dependency finding
+(`docs/review.md` INFO-1) is carried forward as a separate maintenance item,
+as the Step 6 reviewer already recommended, and does not block Step 8.
