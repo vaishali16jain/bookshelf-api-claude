@@ -1,5 +1,6 @@
 package com.example.bookshelf.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -22,6 +23,16 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(DuplicateBookException.class)
   public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateBookException ex) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(ex.getMessage()));
+  }
+
+  // A duplicate (title, author) that slips past the application-level pre-check due to a
+  // concurrent race is rejected by the DB-level unique constraint instead; map it to the same
+  // contract as the pre-check path so callers cannot distinguish the two.
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+      DataIntegrityViolationException ex) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(new ErrorResponse(new DuplicateBookException().getMessage()));
   }
 
   // Catches malformed/unreadable JSON so the error contract stays consistent for any bad payload.

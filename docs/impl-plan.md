@@ -398,3 +398,24 @@ This plan is ready for human review and approval before Step 5 begins. It
 does not add scope beyond `docs/requirements.md` § US-106 or
 `docs/architecture.md`/`docs/design-review.md` as approved; no task marks
 itself approved.
+
+### 2026-12-28 Step 5 execution status
+
+The user approved this exact plan for Step 5 execution.
+
+| Task | Status   | Notes                                                                                                                                                                                                                                                         |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #1   | Complete | `Book` gained nullable `normalizedTitle`/`normalizedAuthor`, a `@PrePersist`/`@PreUpdate` callback, and the composite `@UniqueConstraint`.                                                                                                                    |
+| #2   | Complete | `GlobalExceptionHandler` gained `handleDataIntegrityViolation`, reusing `DuplicateBookException`'s message text.                                                                                                                                              |
+| #3   | Verified | `BookController`/`BookService` inspected; no gap found, no change made.                                                                                                                                                                                       |
+| #4   | Complete | Added the mocked-race test to `BookServiceTest`.                                                                                                                                                                                                              |
+| #5   | Complete | Added `GlobalExceptionHandlerTest` (new, no Spring context).                                                                                                                                                                                                  |
+| #6   | Complete | Added `BookRepositoryTest` (new, `@DataJpaTest` + `@AutoConfigureTestDatabase(replace = NONE)`); required adding the test-scope `spring-boot-starter-data-jpa-test` dependency (Spring Boot 4 modularization; not foreseen in the plan's package-name notes). |
+| #7   | Complete | Added `BookConcurrencyTest` (new, `CyclicBarrier`-forced race); re-run three times with a consistent one-`201`/one-`400` outcome and no `500`.                                                                                                                |
+| #8   | Verified | Existing `BookControllerTest` coverage (`createBookReturns201`, `getAllBooksWithNoFilterReturnsEverything`) already covers distinct-book creation end to end; no new test added.                                                                              |
+| #9   | Complete | Full targeted sweep plus `mvn test -Dtest='!BookApiFunctionalTest'` all passed (45 JUnit 5 tests, 0 failures/errors). `BookApiFunctionalTest` (Selenium) was intentionally excluded per this implementation pass's scope.                                     |
+| #10  | Complete | Evidence recorded in `docs/implementation.md` (2026-12-28 section).                                                                                                                                                                                           |
+
+Step 5 is complete. See `docs/implementation.md` for the full change list and
+validation evidence. Requirements, routes, and the `POST /books` response
+contract are unchanged.

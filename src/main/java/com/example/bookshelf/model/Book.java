@@ -1,11 +1,19 @@
 package com.example.bookshelf.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.util.Locale;
 
 @Entity
+@Table(
+    uniqueConstraints = @UniqueConstraint(columnNames = {"normalized_title", "normalized_author"}))
 public class Book {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -13,6 +21,12 @@ public class Book {
 
   private String title;
   private String author;
+
+  @Column(name = "normalized_title", nullable = true)
+  private String normalizedTitle;
+
+  @Column(name = "normalized_author", nullable = true)
+  private String normalizedAuthor;
 
   protected Book() {}
 
@@ -35,5 +49,12 @@ public class Book {
 
   public void setAuthor(String author) {
     this.author = author;
+  }
+
+  @PrePersist
+  @PreUpdate
+  private void normalize() {
+    normalizedTitle = title == null ? null : title.toLowerCase(Locale.ROOT);
+    normalizedAuthor = author == null ? null : author.toLowerCase(Locale.ROOT);
   }
 }

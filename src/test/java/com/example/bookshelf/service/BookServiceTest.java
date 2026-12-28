@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.dao.DataIntegrityViolationException;
 
 class BookServiceTest {
 
@@ -73,6 +74,17 @@ class BookServiceTest {
     assertThatThrownBy(() -> bookService.create("Dune", "Frank Herbert"))
         .isInstanceOf(DuplicateBookException.class)
         .hasMessage("record already exist");
+  }
+
+  @Test
+  void createPropagatesDataIntegrityViolationWhenRaceSlipsPastPreCheck() {
+    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+        .thenReturn(false);
+    when(bookRepository.save(any(Book.class)))
+        .thenThrow(new DataIntegrityViolationException("simulated constraint violation"));
+
+    assertThatThrownBy(() -> bookService.create("Dune", "Frank Herbert"))
+        .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   @Test
