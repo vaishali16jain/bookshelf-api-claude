@@ -419,3 +419,62 @@ The user approved this exact plan for Step 5 execution.
 Step 5 is complete. See `docs/implementation.md` for the full change list and
 validation evidence. Requirements, routes, and the `POST /books` response
 contract are unchanged.
+
+### 2026-12-30 Step 4 rerun — re-validation, no changes
+
+Rerun of Step 4 for the same story on the same branch
+(`us-106-unique-book-constraint`), per an explicit human request to re-run
+the full SDLC workflow for US-106 from Step 1 forward. Inputs re-checked:
+`docs/requirements.md` § US-106 (rerun, human-approved, unchanged),
+`docs/architecture.md` § US-106 (rerun, re-validated, unchanged), and
+`docs/design-review.md`'s 2026-12-30 re-verification entry (no drift found).
+
+This plan's task list (#1-#10 above) and the 2026-12-28 Step 5 execution
+status table were re-checked directly against the current source on this
+branch, not just against the prior status table's claims:
+
+- `src/main/java/com/example/bookshelf/model/Book.java` — has
+  `normalizedTitle`/`normalizedAuthor` (`@Column(nullable = true)`), the
+  `@PrePersist`/`@PreUpdate` `normalize()` callback (`Locale.ROOT`
+  lower-casing), and the composite `@UniqueConstraint` on
+  `normalized_title`/`normalized_author`, with no getters for the new
+  fields. Matches task #1 exactly.
+- `src/main/java/com/example/bookshelf/exception/GlobalExceptionHandler.java`
+  — has `handleDataIntegrityViolation`, mapping
+  `DataIntegrityViolationException` to `400` and reusing
+  `new DuplicateBookException().getMessage()` rather than a second string
+  literal. Matches task #2 exactly.
+- `BookController`/`BookService` remain unchanged, confirming task #3's
+  verification still holds.
+- All four test classes task #4-#7 called for exist on this branch:
+  `BookServiceTest` (mocked-race case), `GlobalExceptionHandlerTest` (new,
+  no Spring context), `BookRepositoryTest` (new, `@DataJpaTest`), and
+  `BookConcurrencyTest` (new, `CyclicBarrier`-forced race) — confirmed
+  present via a direct file listing, not assumed from the status table.
+- Task #8's verified outcome (no new controller regression needed) and
+  tasks #9-#10 (full regression sweep, evidence in
+  `docs/implementation.md`) remain consistent with the current test suite
+  composition; nothing on the branch contradicts the recorded completion.
+
+No task is stale, missing, or no longer applicable. No code gap was found
+that the existing plan doesn't already account for. **No change was made to
+the substance of the US-106 task list or its 2026-12-28 execution-status
+table** — only this dated rerun record is appended, to avoid cosmetic-only
+churn on an already-accurate plan.
+
+**What remains for Step 5 (implementation-agent) in this rerun:** no new
+implementation work. All ten tasks are already `Complete`/`Verified` per the
+2026-12-28 execution-status table, and that status is reconfirmed accurate
+by this rerun's direct source inspection. Step 5's job in this rerun is to
+re-run the existing validation sweep (task #9's commands:
+`BookServiceTest`, `BookRepositoryTest`, `GlobalExceptionHandlerTest`,
+`BookConcurrencyTest`, `BookControllerTest`, `BookApiFunctionalTest`, then
+full `mvn test`) against the current branch state and confirm the same
+green result still holds, then record that re-confirmation (not new
+changes) as a dated addendum to `docs/implementation.md`. If that sweep
+surfaces any regression, environment drift, or flaky concurrency result,
+that is new Step 5 evidence to report — not a sign this plan needs to
+change.
+
+**Status: Step 4 complete; re-verified with no changes; approved for Step 5
+re-verification.**
