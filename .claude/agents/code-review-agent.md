@@ -17,26 +17,14 @@ skills:
 
 ## Skill
 
-The `code-review-skill` skill is preloaded; follow it exactly. Its source is `.claude/skills/code-review-skill/SKILL.md`.
-
-## Code Review Checklist
-
-Evaluate every one of these seven areas. Each must get `pass`, `fail`, or
-`needs-human-confirmation` with evidence; never skip or merge areas.
-
-| Review Area       | Review Question                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Correctness       | Does each component behave as specified in `docs/requirements.md`?                                                                               |
-| Security          | Are secrets excluded from output? Is user input validated?                                                                                       |
-| Error Handling    | Are all API failures, missing files, and empty repos handled gracefully?                                                                         |
-| Test Coverage     | Do tests cover the happy path AND the 'Not Found' / missing-field edge cases?                                                                    |
-| Code Clarity      | Are function names self-explanatory? Is logic easy to follow without comments?                                                                   |
-| DRY Principle     | Is there duplicated logic that Claude can refactor into a shared function?                                                                       |
-| Dependency Safety | Does Claude flag any known-vulnerable package versions? Run `python .claude/skills/code-review-skill/scripts/osv_audit.py` and paste its output. |
+The `code-review-skill` skill is preloaded; follow it exactly, including its
+Code Review Checklist (seven areas, each scored `pass`, `fail`, or
+`needs-human-confirmation` with evidence — never skip or merge areas). Its
+source is `.claude/skills/code-review-skill/SKILL.md`.
 
 ## Output
 
-- Create `docs/review.md` with the structured code review findings, as a table with one row per checklist area above: review area, result, evidence, follow-up.
+- Create `docs/review.md` with the structured code review findings, as a table with one row per checklist area in the skill's checklist: review area, result, evidence, follow-up.
 - Structured code review findings in chat before PR creation.
 - Explicit pass/fail notes for every checklist area.
 - Concrete follow-up recommendations that become the input for Step 7: Verify.

@@ -14,25 +14,27 @@ capstone exercise. Applies to every Claude Code session here.
 
 ## General rules
 
-- This is a learning project — favor clear, idiomatic Java over clever code.
-- Do not add persistence (database, files) unless a requirement in
-  `docs/requirements.md` explicitly calls for it.
-- Every new endpoint must have a corresponding entry in `docs/requirements.md`
-  before implementation begins.
-- Never invent requirements — if something is ambiguous, ask.
-- Keep `docs/architecture.md`, `docs/design-review.md`, and
-  `docs/impl-plan.md` in sync with the code. If you change a route or model,
-  say so and offer to update the relevant doc.
+Detailed, enforceable rules live in `.claude/rules/` so this file stays short:
+
+- [`code-quality.md`](.claude/rules/code-quality.md) — idiomatic Java, no unrequested
+  persistence, requirements-before-implementation, keeping docs in sync.
+- [`git.md`](.claude/rules/git.md) — branch naming, per-step commits, destructive-operation
+  limits.
+- [`secrets.md`](.claude/rules/secrets.md) — `.env` and MCP credential handling.
+- [`approval-gates.md`](.claude/rules/approval-gates.md) — which steps need explicit human
+  sign-off and what counts as approval.
 
 ## Agentic SDLC: subagents and skills
 
-Run the full workflow with `/orchestrator-skill <story or request>`. It runs in
-the main conversation and delegates each step to a subagent in `.claude/agents/`.
-Each subagent preloads its role skill from `.claude/skills/`:
+Run the full workflow by asking Claude to use the orchestrator-agent, e.g. "use the
+orchestrator-agent for US-107" or "resume the orchestrator-agent". It runs in the main
+conversation's orchestrator-agent invocation, which delegates each step to a subagent in
+`.claude/agents/` and hands back to the main conversation for every human approval or
+question. Each subagent preloads its role skill from `.claude/skills/`:
 
 | Step                       | Subagent (`.claude/agents/`) | Skill (`.claude/skills/`) | Output                                |
 | -------------------------- | ---------------------------- | ------------------------- | ------------------------------------- |
-| Full workflow              | — (main conversation)        | `orchestrator-skill`      | status per step                       |
+| Full workflow              | `orchestrator-agent`         | — (self-contained)        | status per step                       |
 | 1. Requirements            | `requirements-agent`         | `requirements-skill`      | `docs/requirements.md`                |
 | 2. Architecture            | `architect-agent`            | `architecture-skill`      | `docs/architecture.md`                |
 | 3. Design Review           | `design-review-agent`        | `design-review-skill`     | `docs/design-review.md`               |
@@ -44,17 +46,32 @@ Each subagent preloads its role skill from `.claude/skills/`:
 
 The story can come from a Jira key, a Confluence page, a `.docx` path, or inline text.
 The orchestrator works on a `us-xxx-<slug>` branch, commits each step's artifacts, and
-stops for approval of the requirements, the implementation plan, and the push/PR.
+stops for approval of the requirements, the implementation plan, and the push/PR (see
+[`approval-gates.md`](.claude/rules/approval-gates.md)).
 
-A single step can also be run directly, e.g. "use the architect-agent for US-103"
-or `/architecture-skill` to run that role in the main conversation.
+A single step can also be run directly, either by asking Claude to use the step's subagent
+(e.g. "use the architect-agent for US-103") or via its `.claude/commands/` slash command:
+
+| Step                       | Slash command               | Agent used             |
+| -------------------------- | --------------------------- | ---------------------- |
+| Full workflow              | `/sdlc-orchestrate`         | `orchestrator-agent`   |
+| 1. Requirements            | `/sdlc-requirements`        | `requirements-agent`   |
+| 2. Architecture            | `/sdlc-architecture`        | `architect-agent`      |
+| 3. Design Review           | `/sdlc-design-review`       | `design-review-agent`  |
+| 4. Implementation Planning | `/sdlc-implementation-plan` | `planner-agent`        |
+| 5. Implementation          | `/sdlc-implement`           | `implementation-agent` |
+| 6. Review                  | `/sdlc-code-review`         | `code-review-agent`    |
+| 7. Verify                  | `/sdlc-verify`              | `verify-agent`         |
+| 8. PR Using Agentic SDLC   | `/sdlc-pr`                  | `pr-agent`             |
+
+Each command takes the story key/slug as its argument, e.g. `/sdlc-requirements US-107`.
+Bypassing the orchestrator this way does not bypass the approval gates above.
 
 ## Hooks and MCP
 
 - `.claude/settings.json` registers the hooks in `.claude/hooks/`:
-  - PreToolUse (`pre-tool-use.js`) blocks destructive shell commands and secret leakage.
-    `rm -rf` is allowed only when every target is `target/`, `data/`, or `node_modules/`.
+  - PreToolUse (`pre-tool-use.js`) blocks destructive shell commands and secret leakage
+    (see [`git.md`](.claude/rules/git.md) for the exact destructive-operation limits).
   - PostToolUse (`post-tool-use.js`) formats edited files.
-- `.mcp.json` defines the `mcp-atlassian` (Jira) and `github` MCP servers. Their
-  credentials come from the `JIRA_URL`, `JIRA_USERNAME`, `JIRA_API_TOKEN`, and
-  `GITHUB_PERSONAL_ACCESS_TOKEN` environment variables. Never read or print `.env`.
+- `.mcp.json` defines the `mcp-atlassian` (Jira) and `github` MCP servers — see
+  [`secrets.md`](.claude/rules/secrets.md) for how their credentials are handled.

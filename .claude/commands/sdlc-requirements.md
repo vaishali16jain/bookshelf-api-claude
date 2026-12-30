@@ -1,0 +1,10 @@
+---
+description: Run Step 1 (Requirements) directly via the requirements-agent, bypassing the orchestrator.
+---
+
+Use the requirements-agent for the following story: $ARGUMENTS
+
+The story may be a Jira key, a Confluence page, a `.docx` path, or inline text. Follow the
+`docs/requirements.md` conventions already established in this repo. Per
+`.claude/rules/approval-gates.md`, this step ends with a human approval gate — stop and ask
+for explicit sign-off on the requirements before treating the step as complete.

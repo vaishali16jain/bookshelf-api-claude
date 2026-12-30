@@ -3,8 +3,5 @@ data/
 .idea/
 *.iml
 .env
-.claude/settings.local.json
 
-# Re-include project Claude config ignored by the global git ignore
-!.claude/skills/**
-!.claude/agents/**
+.claude/settings.local.json

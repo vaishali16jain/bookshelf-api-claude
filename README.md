@@ -16,6 +16,7 @@ mvn spring-boot:run
 ```
 
 Then, in another terminal:
+
 ```bash
 curl -X POST localhost:8080/books -H "Content-Type: application/json" \
   -d '{"title":"Dune","author":"Frank Herbert"}'
@@ -37,16 +38,18 @@ mvn test -Dtest=BookApiFunctionalTest
 ```
 
 ## What's already here
+
 - `src/` — the prototype implementation of US-101 (intentionally minimal,
   with a known validation gap left in on purpose — see `docs/design-review.md`)
 - `docs/requirements.md` — US-101 written up as your baseline story
 - `docs/` — SDLC artifacts produced by each step (architecture, design
   review, implementation plan, implementation, review, verify, PR)
 - `CLAUDE.md` — project rules loaded into every Claude Code session
-- `.claude/agents/` — eight role subagents, one per SDLC step: requirements,
-  architect, design review, planner, implementation, code review, verify, PR
-- `.claude/skills/` — the detailed role instructions each subagent preloads,
-  plus `orchestrator-skill`, which runs the whole workflow
+- `.claude/agents/` — the eight role subagents (requirements, architect,
+  design review, planner, implementation, code review, verify, PR) plus
+  `orchestrator-agent`, which runs the whole workflow
+- `.claude/skills/` — the detailed role instructions each of the eight role
+  subagents preloads
 - `.claude/hooks/` + `.claude/settings.json` — a PreToolUse safety gate
   (blocks destructive commands and secret leakage) and a PostToolUse
   formatter (Spotless for Java, Prettier for web/docs files)
@@ -55,13 +58,14 @@ mvn test -Dtest=BookApiFunctionalTest
   `GITHUB_PERSONAL_ACCESS_TOKEN` in your environment before starting Claude Code
 
 ## Next steps
+
 1. Bring in a real requirement change (e.g. "add a read/unread status and
    let users filter by it") and run it through all 8 steps:
    requirements → architecture → design review → planning → implementation
    → code review → verify → PR.
-2. Run the whole workflow from Claude Code with:
+2. Run the whole workflow from Claude Code by asking for the orchestrator agent:
    ```
-   /orchestrator-skill US-103: add a read/unread status and let users filter by it
+   use the orchestrator-agent for US-103: add a read/unread status and let users filter by it
    ```
    It stops for your answers and for approval of the requirements and the
    implementation plan.
