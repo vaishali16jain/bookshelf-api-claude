@@ -461,3 +461,71 @@ DB-constraint) in any test run.
 - `src/test/java/com/example/bookshelf/repository/BookRepositoryTest.java` (new)
 - `src/test/java/com/example/bookshelf/controller/BookConcurrencyTest.java` (new)
 - `pom.xml` (changed — added test-scope `spring-boot-starter-data-jpa-test`)
+
+## 2026-12-30 — SCRUM-6 / US-106 Step 5 rerun — re-validation, no changes
+
+Status: **Complete — re-confirmed, no code changes**
+
+Rerun of Step 5 for the same story on the same branch
+(`us-106-unique-book-constraint`), per an explicit human request to re-run
+the full SDLC workflow for US-106 from Step 1 forward, with human approval of
+the 2026-12-30 rerun of `docs/impl-plan.md`. The planner-agent's rerun found
+all ten US-106 tasks already `Complete`/`Verified` with no stale, missing, or
+inapplicable items, so this rerun performed no new implementation and changed
+no production or test source. It re-inspected the current code directly and
+re-ran the full validation sweep.
+
+### Code re-inspected against the approved plan/architecture
+
+Read the current source on this branch (not just the prior status table) and
+confirmed it still matches `docs/impl-plan.md` tasks #1-#8 and
+`docs/architecture.md` § US-106 exactly:
+
+- `src/main/java/com/example/bookshelf/model/Book.java` — still has
+  `normalizedTitle`/`normalizedAuthor` (`@Column(nullable = true)`), the
+  `@PrePersist`/`@PreUpdate` `normalize()` callback (`Locale.ROOT`
+  lower-casing), the composite `@UniqueConstraint` on
+  `normalized_title`/`normalized_author`, and no getters for the new fields.
+- `src/main/java/com/example/bookshelf/exception/GlobalExceptionHandler.java`
+  — still has `handleDataIntegrityViolation`, mapping
+  `DataIntegrityViolationException` to `400` and reusing
+  `new DuplicateBookException().getMessage()` rather than a second string
+  literal.
+- `BookController` and `BookService` remain unchanged, consistent with task
+  #3's verification.
+- All required test classes are present: `src/test/java/com/example/bookshelf/service/BookServiceTest.java`,
+  `src/test/java/com/example/bookshelf/exception/GlobalExceptionHandlerTest.java`,
+  `src/test/java/com/example/bookshelf/repository/BookRepositoryTest.java`,
+  `src/test/java/com/example/bookshelf/controller/BookConcurrencyTest.java`,
+  `src/test/java/com/example/bookshelf/controller/BookControllerTest.java`.
+
+No discrepancy, regression, or drift was found versus the approved plan,
+design review, or architecture. No code or test edit was made in this rerun.
+
+### Re-run validation evidence (task #9's sweep)
+
+Environment: Maven on Windows 11; Java 17.0.2 runtime for tests; Spring Boot
+4.0.8 / Hibernate ORM 7.2.24.Final / H2 2.4.240 (unchanged from the
+2026-12-28 run).
+
+| Command                                           | Result                                                                                                                                                                        |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mvn -Dtest=BookServiceTest test`                 | PASS — 17 tests, 0 failures, 0 errors, 0 skipped                                                                                                                              |
+| `mvn -Dtest=BookRepositoryTest test`              | PASS — 2 tests, 0 failures, 0 errors, 0 skipped; Hibernate log again shows the real H2 unique-index violation on the duplicate case                                           |
+| `mvn -Dtest=GlobalExceptionHandlerTest test`      | PASS — 1 test, 0 failures, 0 errors, 0 skipped                                                                                                                                |
+| `mvn -Dtest=BookConcurrencyTest test` (run twice) | PASS both times — 1 test, 0 failures, 0 errors, 0 skipped each run; real unique-index violation logged each time, no `500` observed                                           |
+| `mvn -Dtest=BookControllerTest test`              | PASS — 24 tests, 0 failures, 0 errors, 0 skipped                                                                                                                              |
+| `mvn -Dtest=BookApiFunctionalTest test`           | PASS — 7 tests, 0 failures, 0 errors, 0 skipped (visible-Chrome Selenium run completed successfully in this environment; non-failing CDP-version warning for Chrome 159 only) |
+| `mvn test` (full suite)                           | PASS — 45 JUnit 5 tests (17 service + 24 controller + 1 handler + 2 repository + 1 concurrency) + 7 TestNG tests (functional) = 52 total, 0 failures, 0 errors, 0 skipped     |
+
+No `500`-level response was observed for any duplicate-creation path in any
+run, and the concurrency test's follow-up `GET /books` continued to show
+exactly one surviving row for the raced title/author in both reruns.
+
+### Conclusion
+
+The US-106 implementation remains correct and fully validated against the
+approved plan, design review, and architecture. This rerun's job was
+re-confirmation, not new work: no files under `src/main` or `src/test` were
+modified. This addendum is the only change made to `docs/implementation.md`
+in this rerun.
