@@ -97,3 +97,43 @@ within this review's authority, per the requirements' explicit delegation of
 "the exact mechanism ... to implementation."
 
 **Status: Step 3 complete; approved for Step 4 planning.**
+
+## 2026-12-30 — SCRUM-6 / US-106 (rerun) — re-verification, no changes
+
+Rerun of Step 3 for the same story on the same branch
+(`us-106-unique-book-constraint`), per an explicit human request to re-run
+the full SDLC workflow for US-106 from Step 1 forward. Step 1 (rerun)
+re-confirmed `docs/requirements.md` § US-106 needs no changes (human
+approved); Step 2 (rerun) re-validated `docs/architecture.md` § US-106
+against the current code and found no drift. This pass independently
+re-reviewed the architecture against the requirements and, this time,
+against the actual implementation already on this branch (not just the
+architecture doc's narrative), to check whether anything had drifted since
+the 2026-12-28 review or whether that review's findings still hold.
+
+Source inspected: `Book.java`, `BookService.java`, `BookController.java`,
+`GlobalExceptionHandler.java`, `src/main/resources/application.properties`,
+`src/test/resources/application.properties`, and the existing test suite
+(`BookServiceTest`, `BookRepositoryTest`, `BookConcurrencyTest`,
+`GlobalExceptionHandlerTest`, `BookControllerTest`).
+
+| #   | Check performed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Result                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| 1   | `Book` entity declares `normalized_title`/`normalized_author` as the composite unique constraint, columns `nullable = true`, normalized via a single `@PrePersist`/`@PreUpdate` callback using `Locale.ROOT` lower-casing — matches the 2026-12-28 finding #1 fix exactly.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Confirmed, unchanged, correct.                                                |
+| 2   | `./data/bookshelf.mv.db` still exists on disk (pre-existing, non-empty file-based H2 database), so the nullable-column rationale from finding #1 (avoiding a failed `ALTER TABLE ... NOT NULL` against existing rows) remains a live, correctly-addressed concern, not a stale hypothetical.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Confirmed still applicable; design still correct for it.                      |
+| 3   | `BookController`/`BookService` are unchanged from the pre-US-106 shape: `create()` still runs the pre-check then calls `save()` with no new try/catch; no `@Transactional` has been added anywhere that would change the 2026-12-28 finding #3 (rollback-safety) analysis.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Confirmed, unchanged, correct.                                                |
+| 4   | `GlobalExceptionHandler` has exactly the handlers the architecture describes: `BookNotFoundException` → 404, `InvalidBookException` → 400, `DuplicateBookException` → 400, `DataIntegrityViolationException` → 400 reusing `DuplicateBookException`'s message, `HttpMessageNotReadableException` → 400. No additional `DataIntegrityViolationException`-adjacent constraint has been introduced since 2026-12-28, so the accepted/deferred "blanket exception mapping" risk (finding #2) is still accurate: this is still the only unique constraint in the schema.                                                                                                                                                                                                                                                                                                      | Confirmed, unchanged, correct.                                                |
+| 5   | All four tests the 2026-12-28 review called for as testability requirements actually exist and match the described shape: `BookServiceTest.createPropagatesDataIntegrityViolationWhenRaceSlipsPastPreCheck` (mocked race simulation), `BookRepositoryTest.savingCaseInsensitiveDuplicateViolatesUniqueConstraint` (real-constraint integration test via `@DataJpaTest`/`saveAndFlush`, bypassing `BookService`), `GlobalExceptionHandlerTest.dataIntegrityViolationMapsToBadRequestWithDuplicateMessage` (pure unit test of the new handler), and `BookConcurrencyTest.concurrentCreatesForSameBookYieldExactlyOneSuccess` (uses a `CyclicBarrier` to force both requests past the pre-check before either reaches `save()`, exactly the deterministic-synchronization fix from finding #4, and asserts exactly one `201`/one `400` plus a single row via `GET /books`). | Confirmed; none of these were aspirational — all are implemented as designed. |
+
+### Outcome
+
+No new risk, gap, or drift was found. The 2026-12-28 review's four findings
+all remain correctly reflected in both `docs/architecture.md` and the actual
+source on this branch; nothing has changed since that review that would
+reopen any of them. No update to `docs/architecture.md` is needed, and no
+edit to the substantive content of this document's prior US-106 section is
+warranted — this entry is added only to record that a genuine re-review was
+performed for the rerun, not to change any decision.
+
+**Status: Step 3 complete; re-verified with no changes; approved for Step 4
+planning.**
