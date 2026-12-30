@@ -2,6 +2,27 @@
 
 _Jira reference: [SCRUM-6](https://epam-testing.atlassian.net/browse/SCRUM-6)_
 _Branch: `us-106-unique-book-constraint` → `main`_
+_Existing PR: [#2](https://github.com/vaishali16jain/bookshelf-api-claude/pull/2) (OPEN) — this document updates that PR's description for the 2026-12-30 rerun pass below._
+
+## 2026-12-30 rerun note
+
+Per an explicit human request, the full SDLC workflow (Steps 1-8) was rerun
+for this same story on this same branch. Steps 1-7 were independently
+rerun and each appended a dated 2026-12-30 entry to its own document
+(`docs/requirements.md`, `docs/architecture.md`, `docs/design-review.md`,
+`docs/impl-plan.md`, `docs/implementation.md`, `docs/review.md`,
+`docs/verify.md`) confirming, with fresh independent test executions and
+source re-reads rather than trusting prior narratives, that nothing has
+drifted: no production code, test code, or `pom.xml` changed; the same 52
+tests (45 JUnit 5 + 7 TestNG) pass with 0 failures/errors/skipped; and the
+same pre-existing, non-blocking dependency finding
+(`tomcat-embed-core`/`httpclient5` OSV matches, unrelated to this story) is
+reconfirmed. The **Summary**, **Changes Made**, **Test Evidence**, **Known
+Limitations**, and **Reviewer Checklist** sections below are otherwise
+unchanged from the original 2026-12-28 PR content, since no new change
+warrants rewriting them. See `docs/verify.md` § "2026-12-30 - SCRUM-6 /
+US-106 (rerun)" and `docs/review.md` § "2026-12-30 - SCRUM-6 / US-106
+(rerun)" for the full rerun detail.
 
 ## Summary
 
@@ -104,6 +125,29 @@ for single-class `BookConcurrencyTest` runs (a pre-existing, documented
 artifact of this project's JUnit+TestNG configuration, not a US-106 defect),
 is in `docs/verify.md`.
 
+### 2026-12-30 rerun test evidence (independent re-execution, same code)
+
+Recorded in `docs/verify.md` § "2026-12-30 - SCRUM-6 / US-106 (rerun) -
+re-verification, no changes". No test, production, or dependency file
+changed since the `9ab4c0c3` implementation commit; the suites were run
+fresh rather than re-citing the figures above.
+
+| Command                                                                                                                  | Result                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mvn -Dtest='BookServiceTest,GlobalExceptionHandlerTest,BookRepositoryTest,BookConcurrencyTest,BookControllerTest' test` | Pass — 17 + 1 + 2 + 1 + 24 = 45 tests; 0 failures, 0 errors, 0 skipped                                                                                         |
+| `mvn test` (full suite)                                                                                                  | Pass — 45 JUnit 5 tests + 7 TestNG tests (`testng-results.xml`: `total="7" passed="7" failed="0" skipped="0"`) = **52 total, 0 failures, 0 errors, 0 skipped** |
+
+The concurrency test's live Hibernate log again showed the real H2
+unique-index violation firing (`ErrorCode: 23505`), with one `201` and one
+`400` and no `500`. `BookConcurrencyTest` is now confirmed non-flaky across
+**13 total observed runs** in this project's history (12 recorded as of
+2026-12-28 plus this rerun's own focused and full-suite executions of the
+same class). The same pre-existing, non-blocking dependency finding
+(`tomcat-embed-core`/`httpclient5` OSV matches) was independently
+reconfirmed via `osv_audit.py` in `docs/review.md`'s 2026-12-30 rerun entry
+— identical result to 2026-12-28, still unrelated to this story's one
+dependency addition.
+
 ## Known Limitations
 
 - **Blanket `DataIntegrityViolationException` mapping.** The new
@@ -138,7 +182,8 @@ is in `docs/verify.md`.
 
 See `docs/verify.md` for the complete verification report and
 `docs/review.md` for the complete code review report, including the
-carried-forward INFO-1 dependency finding.
+carried-forward INFO-1 dependency finding and both documents' 2026-12-30
+rerun entries confirming no drift.
 
 ## Reviewer Checklist
 
@@ -181,5 +226,10 @@ Please confirm each item against `docs/requirements.md` § US-106
       advisories are pre-existing and out of scope for this PR.
 - [ ] **No scope creep** — `BookController.java` and `BookService.java` have
       zero line changes (`git show 9ab4c0c --stat`); no new route was added.
+- [ ] **Rerun confirmation** — The 2026-12-30 rerun of Steps 1-7
+      (`docs/verify.md` and `docs/review.md`) independently reproduced the
+      same 52-test pass and the same carried-forward dependency finding with
+      no source changes; confirm this PR still reflects the current branch
+      HEAD before merging.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

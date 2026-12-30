@@ -51,6 +51,21 @@ All notable changes to this project are documented in this file.
   they do not block this change. See `docs/review.md` and `docs/verify.md`
   for full detail.
 
+### 2026-12-30 rerun
+
+- The full SDLC workflow (Steps 1-7) was independently rerun for this same
+  story on this same branch per an explicit human request. No production
+  code, test code, or `pom.xml` changed as a result. `mvn test` (full
+  suite) was re-executed fresh and reproduced the same **52 tests (45 JUnit
+  5 + 7 TestNG), 0 failures, 0 errors, 0 skipped**.
+  `BookConcurrencyTest` was confirmed non-flaky across 13 total observed
+  runs (12 prior plus this rerun's own executions). The same pre-existing
+  `tomcat-embed-core`/`httpclient5` OSV finding was independently
+  reconfirmed and remains a non-blocking, separate maintenance item. See
+  `docs/verify.md` § "2026-12-30 - SCRUM-6 / US-106 (rerun)" and
+  `docs/review.md` § "2026-12-30 - SCRUM-6 / US-106 (rerun)" for full
+  detail.
+
 ## [Unreleased] — US-102: Filter, update, and delete books
 
 ### Added
