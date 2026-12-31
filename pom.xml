@@ -21,12 +21,14 @@
     <java.version>17</java.version>
     <jackson3.version>3.1.7</jackson3.version>
     <jackson2.version>2.21.7</jackson2.version>
-    <tomcat.version>11.0.26</tomcat.version>
+    <!-- 11.0.29 fixes GHSA-hjgg-fgrg-v37h (RewriteValve rule matches do not stop processing) -->
+    <tomcat.version>11.0.29</tomcat.version>
     <!-- 1.67.0 fixes GHSA-ccrj-gw8r-854m (tracestate parsing CPU exhaustion) -->
     <opentelemetry.version>1.67.0</opentelemetry.version>
     <!-- 33.7.2 fixes GHSA-xxph-c9ww-hj94 (deserialization memory exhaustion); transitive via Selenium -->
     <guava.version>33.7.2-jre</guava.version>
-    <httpclient5.version>5.6.3</httpclient5.version>
+    <!-- 5.6.4 fixes GHSA-72q8-9rgw-5g6j (async client hostname verification); transitive via Selenium -->
+    <httpclient5.version>5.6.4</httpclient5.version>
     <httpcore5.version>5.4.3</httpcore5.version>
   </properties>
 
@@ -112,11 +114,6 @@
       <version>6.1.0</version>
       <scope>test</scope>
     </dependency>
-    <dependency>
-    <groupId>io.github.cdimascio</groupId>
-    <artifactId>dotenv-java</artifactId>
-    <version>3.0.0</version>
-</dependency>
   </dependencies>
 
   <build>
