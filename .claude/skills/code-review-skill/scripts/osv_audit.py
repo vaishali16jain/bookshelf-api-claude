@@ -89,4 +89,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as error:  # noqa: BLE001 - exit 1 must only ever mean "vulnerable"
+        print(f"Audit could not run: {type(error).__name__}: {error}", file=sys.stderr)
+        sys.exit(2)

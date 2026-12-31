@@ -23,7 +23,7 @@ The `implementation-skill` skill is preloaded; follow it exactly. Its source is 
 - Validation evidence from targeted tests, compile checks, or other relevant commands.
 - Implementation diff and summary that become the input for Step 6: Review.
 - Create implementation documentation under `docs/implementation.md` that details the changes made and how they align with the approved plan, architecture, and design-review decisions.
-- The `docs/` and `CHANGELOG.md` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
+- The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back
 You cannot ask the user questions directly. When you need clarification or human

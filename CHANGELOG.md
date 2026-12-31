@@ -23,8 +23,10 @@ All notable changes to this project are documented in this file.
   `@DataJpaTest` support used by the new repository test.
 - New tests: `BookRepositoryTest` (distinct-book save, real H2
   unique-index-violation duplicate save), `BookConcurrencyTest`
-  (`CyclicBarrier`-forced genuinely concurrent duplicate `POST`s, asserting
-  exactly one `201`/one `400` and exactly one surviving row), and
+  (`CyclicBarrier`-synchronised concurrent duplicate `POST`s, asserting
+  exactly one `201`/one `400` and exactly one surviving row; the barrier
+  does not guarantee both requests pass the pre-check, see
+  `BookConstraintRejectionTest`), and
   `GlobalExceptionHandlerTest` (`DataIntegrityViolationException` → `400`
   mapping); extended `BookServiceTest` with a mocked race-propagation test.
 
@@ -34,10 +36,30 @@ All notable changes to this project are documented in this file.
   persistence-layer and exception-handling change only; the existing
   `POST /books` success and pre-check-duplicate contracts are unchanged.
 
-### Verification
+### 2026-12-31 review remediation
+
+Driven by `docs/claude-code-config-review.md`.
+
+- **Dependencies:** `tomcat.version` 11.0.26 → 11.0.29 (GHSA-hjgg-fgrg-v37h) and
+  `httpclient5.version` 5.6.3 → 5.6.4 (GHSA-72q8-9rgw-5g6j); `osv_audit.py` now
+  reports 0 vulnerable coordinates. Removed the unused `dotenv-java` dependency.
+- **Tests:** added `BookConstraintRejectionTest`, which stubs the pre-check to miss
+  and proves over real HTTP + H2 that the DB constraint alone yields
+  `400 "record already exist"` with exactly one row. `BookApiFunctionalTest` UI test
+  now disables CSS animations: in a hidden Chrome window (`document.hidden = true`)
+  animations never run, the card stayed at `opacity: 0`, and `getText()` returned `""`
+  (it failed 3 of 3 local runs before this change).
+- **Logging:** `GlobalExceptionHandler` logs the underlying
+  `DataIntegrityViolationException` at WARN when mapping it to the duplicate response.
+- **Verification:** `mvn test` run twice on Windows / JDK 17: 46 JUnit 5 + 7 TestNG
+  = 53 tests, 0 failures, 0 errors, 0 skipped, `BUILD SUCCESS` both times;
+  `spotless:check` passes.
+
+### Verification (original US-106 run, 2026-12-28)
 
 - `mvn test` (full suite): 45 JUnit 5 tests + 7 TestNG (Selenium functional)
-  tests = 52 total, 0 failures, 0 errors, 0 skipped.
+  tests = 52 total, 0 failures, 0 errors, 0 skipped. (On a Windows machine with a
+  background Chrome window the UI test failed; see the remediation above.)
 - `BookConcurrencyTest` was run 12 times total across implementation, code
   review, and verification; every run produced exactly one `201` and one
   `400`, a genuine H2 unique-index violation in the Hibernate log, and
@@ -45,11 +67,10 @@ All notable changes to this project are documented in this file.
   observed.
 - No regression found in the pre-existing `BookControllerTest` (24 tests)
   or `BookApiFunctionalTest` (7 tests) suites.
-- Two pre-existing, non-blocking OSV advisory matches
-  (`tomcat-embed-core`, `httpclient5`) were traced to dependencies pinned
-  before this story and are tracked as a separate maintenance follow-up;
-  they do not block this change. See `docs/review.md` and `docs/verify.md`
-  for full detail.
+- Two pre-existing OSV advisory matches (`tomcat-embed-core`, `httpclient5`)
+  were recorded here at the time; both were fixed on 2026-12-31 (see the
+  remediation above). See `docs/review.md` and `docs/verify.md` for the
+  original detail.
 
 ### 2026-12-30 rerun
 

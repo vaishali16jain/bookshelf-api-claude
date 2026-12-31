@@ -19,6 +19,8 @@ You generate and run a comprehensive verification suite for the completed change
 8. Cross-check `docs/architecture.md` route and component descriptions against the actual code.
 9. Treat missing tests, failing tests, undocumented behavior changes, and document-quality gaps as failed verification items.
 10. Report failures for the human or implementation step to address, then re-verify once fixed.
+11. If any verification item failed, end your report with `Status: blocked - <n> failing verification items` (not `Status: complete`), so the workflow cannot continue to the PR.
+12. Record the environment next to every test count you report: OS, JDK, whether Chrome ran visible or headless, and whether the run was local or CI. A count without its environment is not evidence.
 
 ## Code Verification Coverage
 - Unit tests for business logic, validation, and edge cases.

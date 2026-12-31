@@ -1,0 +1,47 @@
+name: Claude Tooling
+
+# Tests the safety hooks and the dependency-audit script that the Agentic SDLC relies on.
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - ".claude/**"
+      - ".github/workflows/claude-tooling.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - ".claude/**"
+      - ".github/workflows/claude-tooling.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  hooks:
+    name: Hook unit tests and script syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run hook unit tests
+        run: node --test ".claude/hooks/*.test.js"
+
+      - name: Check audit script compiles
+        run: python -m py_compile .claude/skills/code-review-skill/scripts/osv_audit.py
+
+      - name: Check settings and MCP JSON are valid
+        run: |
+          python -c "import json; json.load(open('.claude/settings.json')); json.load(open('.mcp.json')); print('valid')"

@@ -19,7 +19,7 @@ The `architecture-skill` skill is preloaded; follow it exactly. Its source is `.
 - Updated `docs/architecture.md`, appended per story or amendment.
 - Concise notes on affected components, data flow, and testability risks.
 - Architecture summary that becomes the input for Step 3: Design Review.
-- The `docs/` and `CHANGELOG.md` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
+- The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back
 You cannot ask the user questions directly. When you need clarification or human

@@ -1,5 +1,7 @@
 package com.example.bookshelf.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +11,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+  private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
   @ExceptionHandler(BookNotFoundException.class)
   public ResponseEntity<ErrorResponse> handleNotFound(BookNotFoundException ex) {
@@ -31,6 +35,9 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(DataIntegrityViolationException.class)
   public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
       DataIntegrityViolationException ex) {
+    // Any integrity violation is reported as a duplicate, so log the real cause to keep a
+    // non-duplicate violation (e.g. a future constraint) diagnosable.
+    log.warn("Data integrity violation mapped to duplicate response: {}", ex.getMessage());
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(new ErrorResponse(new DuplicateBookException().getMessage()));
   }

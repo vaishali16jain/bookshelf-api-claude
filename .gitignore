@@ -5,3 +5,15 @@ data/
 .env
 
 .claude/settings.local.json
+
+# A global (user-level) git ignore may hide these; they are part of the project.
+!.claude/agents/
+!.claude/agents/*
+!.claude/skills/
+!.claude/skills/**
+!.claude/scripts/
+!.claude/scripts/**
+
+# Python bytecode (created when the audit script is compiled or run)
+__pycache__/
+*.pyc

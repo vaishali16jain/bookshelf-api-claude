@@ -1,6 +1,20 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-    "deny": ["Read(./.env)", "Read(./.env.*)"]
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "PowerShell(git push:*)",
+      "PowerShell(gh pr create:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Bash(gh pr merge:*)",
+      "PowerShell(gh pr merge:*)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
@@ -9,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-tool-use.js\"",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-tool-use.js\" || exit 2",
             "timeout": 10
           }
         ]

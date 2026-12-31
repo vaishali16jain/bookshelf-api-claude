@@ -19,7 +19,7 @@ The `planner-skill` skill is preloaded; follow it exactly. Its source is `.claud
 - Updated `docs/impl-plan.md`, appended per story or amendment.
 - Ordered task list with explicit dependencies and blockers.
 - Approved implementation plan that becomes the input for Step 5: Implementation.
-- The `docs/` and `CHANGELOG.md` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
+- The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back
 You cannot ask the user questions directly. When you need clarification or human

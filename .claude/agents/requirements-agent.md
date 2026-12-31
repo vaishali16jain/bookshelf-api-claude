@@ -20,7 +20,7 @@ The `requirements-skill` skill is preloaded; follow it exactly. Its source is `.
 - Bash is only for extracting text from a `.docx` story file; do not use it for anything else.
 - Updated `docs/requirements.md` with approved, testable requirements.
 - Requirements summary that becomes the input for Step 2: Architecture.
-- The `docs/` and `CHANGELOG.md` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
+- The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back
 You cannot ask the user questions directly. When you need clarification or human
