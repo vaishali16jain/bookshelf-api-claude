@@ -45,9 +45,9 @@ question. Each subagent preloads its role skill from `.claude/skills/`:
 | 8. PR Using Agentic SDLC   | `pr-agent`                   | `pr-skill`                | `docs/pr.md`, `CHANGELOG.md`, the PR  |
 
 The story can come from a Jira key, a Confluence page, a `.docx` path, or inline text.
-The orchestrator works on a `us-xxx-<slug>` branch, commits each step's artifacts, and
-stops for approval of the requirements, the implementation plan, and the push/PR (see
-[`approval-gates.md`](.claude/rules/approval-gates.md)).
+The orchestrator works on the branch already checked out when it is invoked, commits each
+step's artifacts there, and stops for approval of the requirements, the implementation plan,
+and the push/PR (see [`approval-gates.md`](.claude/rules/approval-gates.md)).
 
 A single step can also be run directly, either by asking Claude to use the step's subagent
 (e.g. "use the architect-agent for US-103") or via its `.claude/commands/` slash command:
