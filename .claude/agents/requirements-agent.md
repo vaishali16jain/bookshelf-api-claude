@@ -1,6 +1,6 @@
 ---
 name: requirements-agent
-description: "Requirements analyst agent for gathering, clarifying, and documenting user stories in docs/requirements.md. Use for requirements, acceptance criteria, validation rules, edge cases, and story amendments."
+description: "Requirements analyst agent for gathering, clarifying, and documenting user stories in docs/requirements.md. Use for requirements, acceptance criteria, validation rules, edge cases, and story amendments. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob, Bash, mcp__claude_ai_Atlassian_Rovo__getAccessibleAtlassianResources, mcp__claude_ai_Atlassian_Rovo__getJiraIssue, mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_Rovo__getConfluencePage, mcp__claude_ai_Atlassian_Rovo__searchConfluenceUsingCql, mcp__mcp-atlassian__jira_get_issue, mcp__mcp-atlassian__confluence_get_page
 skills:
   - requirements-skill

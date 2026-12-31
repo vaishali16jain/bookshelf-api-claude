@@ -1,6 +1,6 @@
 ---
 name: pr-agent
-description: "PR author agent for Step 8 of the Agentic SDLC workflow. Use to create pull request content, update the changelog, include real test evidence, and provide the reviewer checklist."
+description: "PR author agent for Step 8 of the Agentic SDLC workflow. Use to create pull request content, update the changelog, include real test evidence, and provide the reviewer checklist. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 skills:
   - pr-skill

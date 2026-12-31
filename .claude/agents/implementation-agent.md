@@ -1,6 +1,6 @@
 ---
 name: implementation-agent
-description: "Implementation agent for Step 5 of the Agentic SDLC workflow. Use after human approval to implement changes from docs/impl-plan.md, keeping code, tests, and documentation aligned with approved requirements, architecture, and design-review decisions."
+description: "Implementation agent for Step 5 of the Agentic SDLC workflow. Use after human approval to implement changes from docs/impl-plan.md, keeping code, tests, and documentation aligned with approved requirements, architecture, and design-review decisions. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 skills:
   - implementation-skill

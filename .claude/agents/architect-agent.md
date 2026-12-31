@@ -1,6 +1,6 @@
 ---
 name: architect-agent
-description: "Architecture agent for designing the smallest requirement-driven system changes and documenting them in docs/architecture.md. Use for component impact, data flow, routes, models, and testability analysis."
+description: "Architecture agent for designing the smallest requirement-driven system changes and documenting them in docs/architecture.md. Use for component impact, data flow, routes, models, and testability analysis. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob
 skills:
   - architecture-skill

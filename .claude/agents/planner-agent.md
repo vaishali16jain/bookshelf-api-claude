@@ -1,6 +1,6 @@
 ---
 name: planner-agent
-description: "Implementation planner agent for converting approved architecture and design review notes into ordered tasks in docs/impl-plan.md. Use for task breakdown, dependencies, blockers, and implementation sequencing."
+description: "Implementation planner agent for converting approved architecture and design review notes into ordered tasks in docs/impl-plan.md. Use for task breakdown, dependencies, blockers, and implementation sequencing. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob
 skills:
   - planner-skill

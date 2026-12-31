@@ -1,6 +1,6 @@
 ---
 name: design-review-agent
-description: "Design review agent for Step 3 of the Agentic SDLC workflow. Use before production code to review docs/architecture.md as a senior reviewer, identify risks and gaps, document decisions in docs/design-review.md, and update docs/architecture.md when needed."
+description: "Design review agent for Step 3 of the Agentic SDLC workflow. Use before production code to review docs/architecture.md as a senior reviewer, identify risks and gaps, document decisions in docs/design-review.md, and update docs/architecture.md when needed. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob
 skills:
   - design-review-skill

@@ -1,6 +1,6 @@
 ---
 name: code-review-agent
-description: "Code review agent for Step 6 of the Agentic SDLC workflow. Use after implementation and before PR creation to perform a structured peer review of the implementation against requirements, security, error handling, tests, clarity, duplication, and dependency safety."
+description: "Code review agent for Step 6 of the Agentic SDLC workflow. Use after implementation and before PR creation to perform a structured peer review of the implementation against requirements, security, error handling, tests, clarity, duplication, and dependency safety. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 skills:
   - code-review-skill

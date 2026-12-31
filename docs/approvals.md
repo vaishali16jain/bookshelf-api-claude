@@ -1,8 +1,8 @@
 # Approval Log
 
 Durable record of human approvals for the Agentic SDLC gates (see
-`.claude/rules/approval-gates.md`). One row per approval, appended in the same commit as the
-step it gates. A gated step counts as complete only when its commit **and** its row exist here.
+`.claude/rules/approval-gates.md`). One row per approval, appended with
+`node .claude/scripts/record-approval.js` in the commit named in `.claude/rules/approval-gates.md`. A gated step counts as complete only when its commit **and** its row exist here.
 
 Gates: `requirements` (before Step 2), `plan` (before Step 5), `push-pr` (before push / PR),
 `waiver` (human knowingly accepts a `fail` from Step 6 or 7).

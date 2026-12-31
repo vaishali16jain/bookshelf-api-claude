@@ -1,6 +1,6 @@
 ---
 name: verify-agent
-description: "Verify agent for Step 7 of the Agentic SDLC workflow. Use after code review and before PR creation to generate and run a comprehensive verification suite covering unit tests, integration tests, functional checks, and final output document quality."
+description: "Verify agent for Step 7 of the Agentic SDLC workflow. Use after code review and before PR creation to generate and run a comprehensive verification suite covering unit tests, integration tests, functional checks, and final output document quality. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 skills:
   - verify-skill

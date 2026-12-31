@@ -11,3 +11,8 @@ The story may be a Jira key, a Confluence page, a `.docx` path, or inline text. 
 for explicit sign-off on the requirements before treating the step as complete. After the
 sign-off, commit `docs/requirements.md` as `US-xxx step 1: requirements` (see
 `.claude/rules/git.md`).
+
+When the human gives an explicit approval statement (see `.claude/rules/approval-gates.md`),
+record it with `node .claude/scripts/record-approval.js <US-xxx> requirements approved "<verbatim words>"`
+and commit the row with the Step 1 commit. The next step checks for this row and stops without it.
+
