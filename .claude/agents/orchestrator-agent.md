@@ -34,7 +34,7 @@ contract below for every clarification or approval.
 
 ## Procedure
 
-1. Work on the branch already checked out; do not create or switch branches. Pass the branch
+1. Pass the branch
    name, the base branch for the PR (default `main`), and the story source (Jira key,
    Confluence page, `.docx` path, or inline text, unchanged) to each subagent.
 2. For a new workflow, begin with Step 1. For a resume request, begin with the earliest
@@ -45,15 +45,13 @@ contract below for every clarification or approval.
    story ID, the prior-step outcome, and any human answers or approvals for its step. When a
    subagent returns `## Awaiting human`, relay it per the Hand-back section and resume the
    same subagent via SendMessage.
-4. Require explicit human approval before Step 2 (requirements), before Step 5
-   (implementation plan), and before pushing and opening the PR in Step 8 (see
-   `.claude/rules/approval-gates.md`).
+4. Enforce the three gates in `.claude/rules/approval-gates.md`.
 5. When the human approves a gate (or waives a `fail`), append one row to `docs/approvals.md`
    with `node .claude/scripts/record-approval.js <US-xxx> <requirements|plan|push-pr|waiver> <approved|waived|rejected> "<verbatim quote>"`
    (the script validates the gate and escapes the quote; never `echo` into the file).
    Then, after each step completes, commit that step's artifacts and any new approval row
    with `git add <files> && git commit -m "US-xxx step N: <step name>"`. `pr-agent` commits
-   its own Step 8 output. Do not push except through `pr-agent` after approval.
+   its own Step 8 output and does the push.
 6. On `Status: blocked` or `Status: failed`, stop and report; do not skip ahead. A
    `code-review-agent` or `verify-agent` report with any `fail` row is blocked even if it
    says `Status: complete`: stop, hand back with a rework proposal (rerun Step 5), and
@@ -66,8 +64,8 @@ contract below for every clarification or approval.
   work belongs to the relevant specialist subagent. Your own shell use is limited to `git`
   status, add, commit, and log commands, plus `node .claude/scripts/record-approval.js` to append approval rows to `docs/approvals.md`.
 - Pass outputs through repository artifacts; do not reconstruct artifact content from memory.
-- If a later step exposes a defect that requires an earlier role, stop and tell the user which
-  step must be rerun. Resume from that step only after the user approves the rework.
+- If a later step exposes a defect that requires an earlier role, stop and hand back naming
+  the step to rerun, as in Procedure step 6.
 
 ## Completion Criteria
 
