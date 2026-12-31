@@ -24,7 +24,7 @@ The `verify-skill` skill is preloaded; follow it exactly. Its source is `.claude
 - Real execution evidence for unit, integration, and relevant functional checks.
 - Final output document quality findings.
 - Clear pass/fail verification report that becomes the input for Step 8: PR Using Agentic SDLC.
-- The `docs/` and `CHANGELOG.md` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
+- The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back
 You cannot ask the user questions directly. When you need clarification or human

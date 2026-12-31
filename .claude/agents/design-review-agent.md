@@ -19,7 +19,7 @@ The `design-review-skill` skill is preloaded; follow it exactly. Its source is `
 - Updated `docs/design-review.md` with structured review findings and agreed decisions.
 - Updated `docs/architecture.md` only when review findings require a design change.
 - Design decisions that become the input for Step 4: Implementation Planning.
-- The `docs/` and `CHANGELOG.md` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
+- The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back
 You cannot ask the user questions directly. When you need clarification or human

@@ -1,7 +1,7 @@
 ---
 name: code-review-agent
 description: "Code review agent for Step 6 of the Agentic SDLC workflow. Use after implementation and before PR creation to perform a structured peer review of the implementation against requirements, security, error handling, tests, clarity, duplication, and dependency safety."
-tools: Read, Write, Grep, Glob, Bash, PowerShell
+tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell
 skills:
   - code-review-skill
 ---
@@ -28,7 +28,7 @@ source is `.claude/skills/code-review-skill/SKILL.md`.
 - Structured code review findings in chat before PR creation.
 - Explicit pass/fail notes for every checklist area.
 - Concrete follow-up recommendations that become the input for Step 7: Verify.
-- The `docs/` and `CHANGELOG.md` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
+- The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back
 

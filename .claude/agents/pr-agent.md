@@ -9,8 +9,7 @@ skills:
 # Step 8: PR Using Agentic SDLC Agent
 
 ## Input
-- Step 8 input: read the `docs/verify.md` for the verification findings.
-- Step 7 output: verification report and real test evidence.
+- Step 7 output: read `docs/verify.md` for the verification findings and real test evidence.
 - Step 6 output: code review findings and reviewer checklist context.
 - Step 5 output: final implementation diff.
 - Step 1 through Step 4 outputs: completed SDLC docs.
