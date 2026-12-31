@@ -17,3 +17,4 @@ data/
 # Python bytecode (created when the audit script is compiled or run)
 __pycache__/
 *.pyc
+.vscode/

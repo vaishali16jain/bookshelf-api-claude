@@ -31,7 +31,7 @@ class BookServiceTest {
 
   @Test
   void createSavesBookWhenValidAndNotDuplicate() {
-    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
         .thenReturn(false);
     when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -68,7 +68,7 @@ class BookServiceTest {
 
   @Test
   void createThrowsDuplicateBookExceptionWhenAlreadyExists() {
-    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
         .thenReturn(true);
 
     assertThatThrownBy(() -> bookService.create("Dune", "Frank Herbert"))
@@ -78,7 +78,7 @@ class BookServiceTest {
 
   @Test
   void createPropagatesDataIntegrityViolationWhenRaceSlipsPastPreCheck() {
-    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
         .thenReturn(false);
     when(bookRepository.save(any(Book.class)))
         .thenThrow(new DataIntegrityViolationException("simulated constraint violation"));
@@ -173,13 +173,13 @@ class BookServiceTest {
 
   @Test
   void createTrimsTitleAndAuthorBeforeCheckingAndSaving() {
-    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
         .thenReturn(true);
 
     assertThatThrownBy(() -> bookService.create(" Dune ", "\tFrank Herbert "))
         .isInstanceOf(DuplicateBookException.class);
 
-    verify(bookRepository).existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert");
+    verify(bookRepository).existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert");
   }
 
   @Test

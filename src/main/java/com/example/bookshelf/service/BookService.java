@@ -22,7 +22,8 @@ public class BookService {
   public Book create(String rawTitle, String rawAuthor) {
     String title = clean(rawTitle);
     String author = clean(rawAuthor);
-    if (bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase(title, author)) {
+    if (bookRepository.existsByNormalizedTitleAndNormalizedAuthor(
+        Book.normalize(title), Book.normalize(author))) {
       throw new DuplicateBookException();
     }
     return bookRepository.save(new Book(title, author));

@@ -67,7 +67,12 @@ public class Book {
   @PrePersist
   @PreUpdate
   private void normalize() {
-    normalizedTitle = title == null ? null : title.toLowerCase(Locale.ROOT);
-    normalizedAuthor = author == null ? null : author.toLowerCase(Locale.ROOT);
+    normalizedTitle = normalize(title);
+    normalizedAuthor = normalize(author);
+  }
+
+  // Single normalization shared by the DB constraint columns and the service pre-check.
+  public static String normalize(String value) {
+    return value == null ? null : value.toLowerCase(Locale.ROOT);
   }
 }

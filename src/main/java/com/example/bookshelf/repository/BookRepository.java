@@ -8,7 +8,8 @@ public interface BookRepository extends JpaRepository<Book, String> {
 
   List<Book> findByNormalizedTitleIsNullOrNormalizedAuthorIsNull();
 
-  boolean existsByTitleIgnoreCaseAndAuthorIgnoreCase(String title, String author);
+  boolean existsByNormalizedTitleAndNormalizedAuthor(
+      String normalizedTitle, String normalizedAuthor);
 
   List<Book> findByTitleContainingIgnoreCaseAndAuthorContainingIgnoreCase(
       String title, String author);
