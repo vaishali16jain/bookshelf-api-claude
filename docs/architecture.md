@@ -507,8 +507,12 @@ and `Book` entity unchanged.
   `String.trim()` (the same call the service uses) and reports one violation: `null`/empty after trim
   gives `"must not be blank"`; length over 255 gives `"must be at most 255 characters"`. Because it is
   a field-level constraint, over-long values yield an `errors` entry with the correct `field`. The
-  limit comes from one shared constant that `BookService.MAX_LENGTH` also uses (make it a package-visible
-  or public constant on a single owner) so the two checks cannot drift. Rejected alternatives:
+  limit comes from one shared constant, `Book.MAX_TEXT_LENGTH` (`public static final int = 255` on the
+  entity, next to `Book.normalize`), which both the validator and `BookService` use; `BookService`'s
+  private `MAX_LENGTH` is removed. The entity is the owner because both `dto` and `service` already
+  depend on `model`, so no `dto` -> `service` dependency is introduced (US-10 design review finding D-01).
+  The `@BookText` annotation declares `@Target({FIELD, PARAMETER, RECORD_COMPONENT})` so that it applies
+  to record components and Hibernate Validator reports the component name as `field`. Rejected alternatives:
   `@NotBlank @Size` (wrong semantics for padded values: 255 chars plus spaces would be rejected, and
   contradicts US-106.1), `@AssertTrue` helper methods (wrong `field` names), regex (its `\s` differs
   from `trim()`).
@@ -632,3 +636,9 @@ Risks for design review:
 5. `GET /books` previously serialized the entity; confirm no UI code depends on any other field.
 6. New custom constraint is a small abstraction justified solely by assumption 7; it must not grow
    beyond `BookText`.
+
+Resolved in the US-10 design review (2026-12-31, `docs/design-review.md`, items D-01 to D-08): the
+constant owner is `Book.MAX_TEXT_LENGTH`; the `MethodArgumentNotValidException` handler must read
+`getBindingResult().getFieldErrors()` only and sort by field; the extra-`id`, missing-field and
+wrong-type cases need explicit tests; the 400-before-404 order on `PUT` is confirmed and already the
+current behaviour (`BookService.updateAuthor` cleans the author before `findById`).
