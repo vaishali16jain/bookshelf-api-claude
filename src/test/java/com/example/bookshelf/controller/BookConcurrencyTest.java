@@ -26,9 +26,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Proves the US-106 DB-level uniqueness guarantee under genuine concurrency: two threads that both
- * pass the application-level pre-check before either calls save() must still result in exactly one
- * 201 Created and one 400 Bad Request, never two 201s and never a 500.
+ * Smoke test of the US-106 uniqueness guarantee under concurrent requests: two simultaneous
+ * duplicate POSTs must result in exactly one 201 Created and one 400 Bad Request, never two 201s
+ * and never a 500.
+ *
+ * <p>The barrier releases both threads before the request starts, so it does not guarantee that
+ * both pass the application-level pre-check before either saves; one request may be rejected by the
+ * pre-check instead. The DB-constraint rejection path is proven deterministically by {@link
+ * BookConstraintRejectionTest}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc

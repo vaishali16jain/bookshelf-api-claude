@@ -12,6 +12,7 @@ import io.restassured.http.ContentType;
 import java.time.Duration;
 import java.util.Map;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -64,6 +65,21 @@ class BookApiFunctionalTest extends AbstractTestNGSpringContextTests {
 
   private String baseUrl() {
     return "http://localhost:" + port;
+  }
+
+  /**
+   * The shelf cards fade in with a CSS animation starting at opacity 0. Chrome does not run
+   * animations in a page it considers hidden (for example a window behind other windows), so the
+   * card would stay at opacity 0 and Selenium's getText() would return "". Animations are not what
+   * these tests verify, so switch them off to make the UI test independent of window visibility.
+   */
+  private void disableCssAnimations() {
+    ((JavascriptExecutor) driver)
+        .executeScript(
+            "const style = document.createElement('style');"
+                + "style.textContent = '*, *::before, *::after "
+                + "{ animation: none !important; transition: none !important; }';"
+                + "document.head.appendChild(style);");
   }
 
   @Test
@@ -173,16 +189,20 @@ class BookApiFunctionalTest extends AbstractTestNGSpringContextTests {
   @Test
   void uiAddBookThroughFormUpdatesShelfAndCount() {
     driver.get(baseUrl() + "/index.html");
+    disableCssAnimations();
     WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
 
     driver.findElement(By.id("title")).sendKeys("Dune");
     driver.findElement(By.id("author")).sendKeys("Frank Herbert");
     driver.findElement(By.cssSelector("#book-form button[type='submit']")).click();
 
-    wait.until(ExpectedConditions.textToBePresentInElementLocated(By.id("book-count"), "1"));
+    // Wait on the exact elements asserted below, not just the count.
+    wait.until(ExpectedConditions.textToBe(By.id("book-count"), "1"));
+    wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".book-title")));
 
     WebElement bookTitle = driver.findElement(By.cssSelector(".book-title"));
     WebElement bookAuthor = driver.findElement(By.cssSelector(".book-author"));
+    wait.until(ExpectedConditions.textToBePresentInElement(bookTitle, "Dune"));
     Assert.assertEquals(bookTitle.getText(), "Dune");
     Assert.assertEquals(bookAuthor.getText(), "Frank Herbert");
   }
