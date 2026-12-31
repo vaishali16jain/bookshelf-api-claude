@@ -41,9 +41,9 @@ mvn test -Dtest=BookApiFunctionalTest
 
 - `src/` — the Spring Boot implementation (US-101 add/view, US-102 filter/update/delete with
   validation, US-106 database-level uniqueness)
-- `docs/requirements.md` — the approved user stories (US-101, US-102, US-106)
-- `docs/` — SDLC artifacts produced by each step (architecture, design
-  review, implementation plan, implementation, review, verify, PR)
+- `docs/<story-id>/` — one folder per story (e.g. `docs/US-10/`) with the SDLC artifacts
+  produced by each step (requirements, architecture, design review, implementation plan,
+  implementation, review, verify, PR). Committed with the code.
 - `CLAUDE.md` — project rules loaded into every Claude Code session
 - `.claude/agents/` — the eight role subagents (requirements, architect,
   design review, planner, implementation, code review, verify, PR) plus
@@ -69,7 +69,7 @@ mvn test -Dtest=BookApiFunctionalTest
    ```
    use the orchestrator-agent for US-103: add a read/unread status and let users filter by it
    ```
-   It stops for your answers and for approval of the requirements and the
-   implementation plan.
+   It stops for your answers to the requirements questions, for approval of the
+   implementation plan, and for confirmation before the push/PR.
 3. To run a single step instead, ask for its subagent, e.g.
    `use the architect-agent for US-103`.

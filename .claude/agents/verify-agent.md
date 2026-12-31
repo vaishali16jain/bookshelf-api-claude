@@ -19,11 +19,12 @@ skills:
 The `verify-skill` skill is preloaded; follow it exactly. Its source is `.claude/skills/verify-skill/SKILL.md`.
 
 ## Output
-- Create `docs/verify.md` with the verification findings.
+- Create `docs/<story-id>/verify.md` with the verification findings.
 - Comprehensive verification suite additions or updates when coverage is missing.
 - Real execution evidence for unit, integration, and relevant functional checks.
 - Final output document quality findings.
 - Clear pass/fail verification report that becomes the input for Step 8: PR Using Agentic SDLC.
+- Story folder: read and write SDLC docs only inside `docs/<story-id>/` (path given by the caller; `<story-id>` is `US-<N>`, N being the numeric part of the Jira key, e.g. SCRUM-10 -> `US-10`). Never edit another story's folder. These docs are committed with the final single commit.
 - The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back

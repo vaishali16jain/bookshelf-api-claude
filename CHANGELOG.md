@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased] — US-10: Request/response DTOs and Bean Validation for Book APIs
+
+### Added
+
+- `BookCreateRequest`, `BookUpdateRequest` and `BookResponse` DTOs; `POST`/`PUT /books` bodies are validated with Bean Validation (`spring-boot-starter-validation`): `title` and `author` are required, trimmed and at most 255 characters.
+- Validation failures return `400` with `{"message": ..., "errors": [{"field", "message"}]}`, sorted by field then message. `errors` is omitted for other errors (duplicate, not found, malformed JSON).
+- Tests: `BookResponseTest`, `BookTextValidatorTest`, and extended `BookControllerTest` and `GlobalExceptionHandlerTest`.
+- SDLC artifacts in `docs/US-10/`.
+
+### Changed
+
+- All book endpoints now return `BookResponse` (`id`, `title`, `author` only) instead of the `Book` entity; unknown request properties are ignored.
+- **Breaking:** `PUT /books/{id}` now requires `title` (400 if missing or blank). Clients that send only `author` will get 400. The title is validated but not changed (Option A; AC-8 amended). Duplicate (400), not-found (404) and DB-constraint behaviour is unchanged.
+
+### Known limitations
+
+- Jackson coerces JSON numbers and booleans to `String` for `title`/`author`.
+
+### Verification
+
+- `mvn -B test` (Windows, JDK 17.0.2, Spring Boot 4.0.8): BUILD SUCCESS, 76 JUnit 5 + 7 TestNG = 83 distinct tests, 0 failures, 0 errors, 0 skipped (Surefire XML total of 90 counts the 7 functional tests twice). `spotless:check` passes. Details in `docs/US-10/verify.md` and `docs/US-10/review.md`.
+
 ## [Unreleased] — US-106: Enforce unique book constraint at DB level
 
 ### Added

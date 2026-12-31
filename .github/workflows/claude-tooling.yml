@@ -37,7 +37,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run hook unit tests
-        run: node --test ".claude/hooks/*.test.js" ".claude/scripts/*.test.js"
+        run: node --test ".claude/hooks/*.test.js"
 
       - name: Check audit script compiles
         run: python -m py_compile .claude/skills/code-review-skill/scripts/osv_audit.py

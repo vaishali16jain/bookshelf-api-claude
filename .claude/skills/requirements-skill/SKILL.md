@@ -1,6 +1,6 @@
 ---
 name: requirements-skill
-description: "Use when gathering and documenting requirements for the Bookshelf API SDLC workflow. Reads the user story from Jira, Confluence, or a Word document; covers clarifying questions, functional and non-functional requirements, acceptance criteria, validation rules, edge cases, amendments, and docs/requirements.md updates."
+description: "Use when gathering and documenting requirements for the Bookshelf API SDLC workflow. Reads the user story from Jira, Confluence, or a Word document; covers clarifying questions, functional and non-functional requirements, acceptance criteria, validation rules, edge cases, amendments, and docs/<story-id>/requirements.md updates."
 ---
 
 # Requirements Skill
@@ -26,8 +26,8 @@ Record the source (issue key, page ID, or file path) in the story section. If th
 1. Read the user story from its source (see **Story Sources**).
 2. Ask clarifying questions before writing anything, especially about validation rules, required fields, error cases, edge cases, and non-functional needs (performance, security, persistence, usability).
 3. Wait for the user's answers. Do not guess or fill gaps silently.
-4. Write output only to `docs/requirements.md`.
+4. Write output only to `docs/<story-id>/requirements.md`.
 5. For a brand-new story, add a new `## US-xxx` section with: source, user story, functional requirements, non-functional requirements, acceptance criteria, and out of scope.
 6. For a change to an existing story, add a `## US-xxx.n - <short title> (amendment)` section rather than editing the original. Keep history visible.
 7. Make every acceptance criterion testable. Avoid vague terms like "should work well"; prefer concrete input, output, and status-code statements.
-8. Present the final requirements for human approval. The orchestrator commits `docs/requirements.md` after approval.
+8. Present the final requirements and ask the human to confirm or correct them. This is a conversational check; nothing is recorded in a file. The file lives in the story folder.

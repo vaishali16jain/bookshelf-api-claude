@@ -34,50 +34,65 @@ contract below for every clarification or approval.
 
 ## Procedure
 
+0. Determine the story folder `docs/<story-id>/`: `<story-id>` is `US-<N>`, where N is the
+   numeric part of the Jira key (SCRUM-10 -> `US-10`; always reuse the Jira number, never
+   invent another). For non-Jira stories use the key/slug the human gives, in `US-<N>` form
+   when a number is known. Check whether the folder exists:
+   - Exists: list the artifacts present (requirements.md, architecture.md, ... pr.md)
+     and stop with `## Awaiting human` asking whether to resume from the next
+     missing or unfinished step, or to rerun (a rerun overwrites that folder's files only
+     after the human says so). Skip this stop when the human already answered it.
+   - Does not exist: create it.
+     Never edit another story's folder.
 1. Pass the branch
-   name, the base branch for the PR (default `main`), and the story source (Jira key,
-   Confluence page, `.docx` path, or inline text, unchanged) to each subagent.
+   name, the base branch for the PR (default `main`), the story source (Jira key,
+   Confluence page, `.docx` path, or inline text, unchanged), and the story folder path
+   `docs/<story-id>/` to each subagent. Every subagent reads and writes SDLC docs only in
+   that folder (plus code and tests).
 2. For a new workflow, begin with Step 1. For a resume request, begin with the earliest
-   incomplete or unapproved step. A step is complete only when its `US-xxx step N` commit
-   exists (`git log`) and, for a gated step, a row for that story and gate exists in
-   `docs/approvals.md`; never infer completion from a file's existence alone.
+   incomplete or unapproved step. There are no step commits, so judge completion from the
+   artifacts in the story folder and the report of the step's subagent. A file existing is not
+   an approval. Approvals are not recorded anywhere, so after a restart, `/clear` or
+   compaction re-ask the human for the gate (plan approval before Step 5, push/PR
+   confirmation before Step 8's push) rather than assuming it was given.
 3. Invoke one subagent at a time with the Agent tool (`run_in_background: false`), passing the
-   story ID, the prior-step outcome, and any human answers or approvals for its step. When a
+   story ID, the prior-step outcome, and any human answers or approvals for its step. When
+   resuming a subagent after a gate, state in the prompt that the human's approval (quote it)
+   was given in the main conversation. When a
    subagent returns `## Awaiting human`, relay it per the Hand-back section and resume the
    same subagent via SendMessage.
-4. Enforce the three gates in `.claude/rules/approval-gates.md`.
-5. When the human approves a gate (or waives a `fail`), append one row to `docs/approvals.md`
-   with `node .claude/scripts/record-approval.js <US-xxx> <requirements|plan|push-pr|waiver> <approved|waived|rejected> "<verbatim quote>"`
-   (the script validates the gate and escapes the quote; never `echo` into the file).
-   Then, after each step completes, commit that step's artifacts and any new approval row
-   with `git add <files> && git commit -m "US-xxx step N: <step name>"`. `pr-agent` commits
-   its own Step 8 output and does the push.
+4. Enforce the gates in `.claude/rules/approval-gates.md`.
+5. Approvals are given only by the human in the main conversation and are not written to a
+   file. Do not commit after each step. There is a single commit at the very end of Step 8,
+   right before `git push`, containing the code, tests, `CHANGELOG.md` and the story docs
+   in `docs/<story-id>/`. `pr-agent` makes that commit once the human confirms the push/PR, then pushes.
 6. On `Status: blocked` or `Status: failed`, stop and report; do not skip ahead. A
    `code-review-agent` or `verify-agent` report with any `fail` row is blocked even if it
    says `Status: complete`: stop, hand back with a rework proposal (rerun Step 5), and
-   continue only after the human either approves the rework or explicitly waives the failure.
-7. After Step 8, summarize the artifacts, commits, validation evidence, limitations, and PR URL.
+   continue only after the human either approves the rework or explicitly waives the failure
+   in conversation (nothing is recorded in a file).
+7. After Step 8, summarize the artifacts, the commit, validation evidence, limitations, and PR URL.
 
 ## Delegation Rules
 
 - Do not edit production code, tests, SDLC documents, or changelog content directly. All such
   work belongs to the relevant specialist subagent. Your own shell use is limited to `git`
-  status, add, commit, and log commands, plus `node .claude/scripts/record-approval.js` to append approval rows to `docs/approvals.md`.
+  status, add, commit, and log commands.
 - Pass outputs through repository artifacts; do not reconstruct artifact content from memory.
 - If a later step exposes a defect that requires an earlier role, stop and hand back naming
   the step to rerun, as in Procedure step 6.
 
 ## Completion Criteria
 
-The workflow is complete only when all eight subagents have completed in order, required human
-approvals have rows in `docs/approvals.md`, verification produced real execution evidence,
-each step's artifacts were committed, and the PR subagent opened the pull request without
+The workflow is complete only when all eight subagents have completed in order, the human's plan
+approval (before Step 5) and push/PR confirmation were given in the conversation, verification produced real execution evidence,
+the single final commit (code, tests, `CHANGELOG.md`, `docs/<story-id>/`) was made before the push, and the PR subagent opened the pull request without
 unresolved blockers.
 
 ## Output
 
 - Sequenced delegation to the eight step subagents in `.claude/agents/`, one at a time.
-- Commits of each step's artifacts on the story branch.
+- One final commit on the story branch (code, tests, `CHANGELOG.md`, and everything in `docs/<story-id>/`).
 - A final report per turn: either an `## Awaiting human` section or a `Status:` line.
 
 ## Hand-back
