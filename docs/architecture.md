@@ -479,8 +479,156 @@ otherwise change matching semantics, since no requirement calls for that.
 - The unique constraint is named `uk_book_normalized_title_author` (`Book.UNIQUE_CONSTRAINT_NAME`).
   `GlobalExceptionHandler` returns `400 "record already exist"` only for that constraint (or its
   columns, for older databases); other integrity violations return `400 "please check the request
-  payload"`. Databases created earlier keep their auto-named constraint.
+payload"`. Databases created earlier keep their auto-named constraint.
 - `LegacyBookBackfill` (an `ApplicationRunner`) fills the normalized columns of pre-US-106 rows at
   startup and logs, without failing, any row that collides once normalized.
 - `PUT /books/{id}` still has no duplicate pre-check; a collision with a normalized row is rejected
   by the DB constraint.
+
+## US-10 — Request/response DTOs and Bean Validation for Book APIs
+
+### 1. Recommendation
+
+Introduce DTOs and boundary validation in the controller layer only; leave the service, repository
+and `Book` entity unchanged.
+
+- Add `spring-boot-starter-validation` (the only new dependency, per the NFR).
+- `BookCreateRequest(title, author)`, `BookUpdateRequest(author)` and `BookResponse(id, title, author)`
+  as Java records in a new `com.example.bookshelf.dto` package. `BookResponse.from(Book)` is the single
+  entity-to-DTO mapping; no mapper library or mapper class (smallest change).
+- Controller takes `@Valid @RequestBody` DTOs, calls the existing `BookService` signatures
+  (`create(String, String)`, `updateAuthor(String, String)`), and maps the returned `Book` to
+  `BookResponse` (POST, PUT, GET). `DELETE` unchanged.
+- `GlobalExceptionHandler` gains a `MethodArgumentNotValidException` handler returning
+  `400 {"message":"please check the request payload","errors":[{"field","message"}]}`.
+- **Assumption 7 decision (trimmed 255 limit).** `@Size(max = 255)` measures the untrimmed value, so
+  it is not used. Instead one small custom constraint, `@BookText` (annotation plus
+  `ConstraintValidator<BookText, String>`), is placed on each DTO field. The validator applies
+  `String.trim()` (the same call the service uses) and reports one violation: `null`/empty after trim
+  gives `"must not be blank"`; length over 255 gives `"must be at most 255 characters"`. Because it is
+  a field-level constraint, over-long values yield an `errors` entry with the correct `field`. The
+  limit comes from one shared constant that `BookService.MAX_LENGTH` also uses (make it a package-visible
+  or public constant on a single owner) so the two checks cannot drift. Rejected alternatives:
+  `@NotBlank @Size` (wrong semantics for padded values: 255 chars plus spaces would be rejected, and
+  contradicts US-106.1), `@AssertTrue` helper methods (wrong `field` names), regex (its `\s` differs
+  from `trim()`).
+- Service-layer `clean()` stays as defence in depth and as the trimming point (Requirements: trimming
+  stays in the service). `InvalidBookException` remains a plain `{"message"}` 400 (assumption 8).
+- No new layer, no persistence change, no schema change.
+
+### 2. Component diagram
+
+```mermaid
+flowchart LR
+  UI[Static UI / API client] -->|JSON| C[BookController<br/>CHANGED: DTOs + @Valid]
+  C -.uses.-> D[dto: BookCreateRequest, BookUpdateRequest,<br/>BookResponse, @BookText validator<br/>NEW]
+  C --> S[BookService<br/>UNCHANGED]
+  S --> R[BookRepository<br/>UNCHANGED]
+  R --> DB[(H2 / Book table<br/>UNCHANGED)]
+  C -. MethodArgumentNotValidException .-> E[GlobalExceptionHandler<br/>CHANGED: field errors]
+  S -. domain exceptions .-> E
+  E --> VR[ValidationErrorResponse + FieldError<br/>NEW]
+  E --> ER[ErrorResponse<br/>UNCHANGED]
+```
+
+### 3. Key components and responsibilities
+
+| Component                                                                              | Responsibility                                                                    | Status    |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------- |
+| `BookCreateRequest`, `BookUpdateRequest`                                               | Inbound contract; `@BookText` on each field; unknown props (incl. `id`) ignored   | New       |
+| `BookResponse`                                                                         | Outbound contract `id`, `title`, `author`; `from(Book)` mapping                   | New       |
+| `@BookText` + validator                                                                | Non-null, not blank after `trim()`, max 255 on trimmed value; one violation/field | New       |
+| `ValidationErrorResponse(message, errors)`, `FieldError(field, message)`               | Body for Bean Validation failures                                                 | New       |
+| `BookController`                                                                       | Binds/validates DTOs, delegates, maps `Book` to `BookResponse`                    | Changed   |
+| `GlobalExceptionHandler`                                                               | Adds `MethodArgumentNotValidException` to 400 mapping; rest unchanged             | Changed   |
+| `pom.xml`                                                                              | Adds `spring-boot-starter-validation`                                             | Changed   |
+| `BookService` (logic), `BookRepository`, `Book`, `ErrorResponse`, `LegacyBookBackfill` | As before (service only shares the max-length constant)                           | Unchanged |
+
+`ErrorResponse` is deliberately not extended with a nullable `errors` field: a separate record keeps
+the existing `{"message"}` body byte-identical for all other errors without relying on Jackson
+null-inclusion settings.
+
+### 4. Technology choices
+
+- Spring Boot / Spring MVC / Jackson as in `pom.xml`; Jakarta Bean Validation via
+  `spring-boot-starter-validation` (Hibernate Validator). Only addition, required by the story.
+- Java records for DTOs (Java 17, already in use for `ErrorResponse`).
+- Storage unchanged (H2 via JPA).
+
+### 5. Data flow
+
+```mermaid
+sequenceDiagram
+  participant Client
+  participant Controller as BookController
+  participant Validator as Bean Validation
+  participant Service as BookService
+  participant Handler as GlobalExceptionHandler
+  Client->>Controller: POST /books {title, author}
+  Controller->>Validator: @Valid BookCreateRequest
+  alt invalid field(s)
+    Validator-->>Handler: MethodArgumentNotValidException
+    Handler-->>Client: 400 {message, errors[{field,message}]}
+  else valid
+    Controller->>Service: create(title, author)
+    Service-->>Controller: Book (trimmed, saved)
+    Controller-->>Client: 201 BookResponse(id,title,author)
+  end
+```
+
+- `PUT /books/{id}`: same flow with `BookUpdateRequest`; validation runs before the id lookup, so an
+  invalid author with an unknown id returns `400` (not `404`); a valid author with an unknown id
+  returns `404 "no book present"`. Returns `200 BookResponse`.
+- `GET /books`: `bookService.findAll(title, author)` then map each `Book` to `BookResponse`; `200`,
+  `[]` when empty.
+- Malformed JSON / wrong types: `HttpMessageNotReadableException` before validation, existing handler,
+  `400 {"message":"please check the request payload"}` (no `errors`).
+- Duplicate, not-found, DB integrity: unchanged handlers.
+
+### 6. Routes and models
+
+| Method | Path          | Request                           | Success              | Errors                                                                    |
+| ------ | ------------- | --------------------------------- | -------------------- | ------------------------------------------------------------------------- |
+| POST   | `/books`      | `BookCreateRequest{title,author}` | `201 BookResponse`   | `400` validation (with `errors`), malformed JSON, duplicate               |
+| PUT    | `/books/{id}` | `BookUpdateRequest{author}`       | `200 BookResponse`   | `400` validation (with `errors`), malformed JSON; `404 "no book present"` |
+| GET    | `/books`      | query `title?`, `author?`         | `200 BookResponse[]` | none new                                                                  |
+| DELETE | `/books/{id}` | none                              | `204` (unchanged)    | `404` unchanged                                                           |
+
+Models:
+
+- `BookCreateRequest`: `title`, `author`: String, each `@BookText` (non-null, non-blank after trim, trimmed length <= 255).
+- `BookUpdateRequest`: `author`: String, `@BookText`.
+- `BookResponse`: `id` (String UUID), `title`, `author`. Never `normalizedTitle` / `normalizedAuthor`.
+- `ValidationErrorResponse`: `message` (always `"please check the request payload"`), `errors`: list of
+  `FieldError{field, message}`, one entry per failing field (the validator emits one violation per field).
+  Entries should be ordered deterministically (for example sorted by field name) so tests are stable.
+- `Book` entity and DB schema: unchanged.
+
+### 7. Testability and risks
+
+Unit-testable in isolation:
+
+- `@BookText` validator with a plain `jakarta.validation.Validator` (null, empty, spaces, 255, 255 plus
+  padding spaces, 256, tabs/newlines).
+- `BookResponse.from(Book)` (no normalized fields exposed).
+- Handler mapping of `MethodArgumentNotValidException` to `ValidationErrorResponse` (field name and
+  message extraction, ordering).
+- Controller behaviour through the existing `BookControllerTest` (MockMvc/integration) with updated
+  assertions; the Selenium UI test only needs rerunning (UI reads `id`, `title`, `author`).
+
+Risks for design review:
+
+1. Double validation (DTO validator and `BookService.clean()`) is intentional but duplicates the
+   rule; mitigated by the shared max-length constant. Review should confirm this is preferred over
+   removing the service check.
+2. Order of validation vs. lookup on `PUT` (400 before 404) is a behaviour consequence of `@Valid`;
+   requirements imply it but do not state it explicitly. Confirm.
+3. Jackson record deserialization of a missing field gives `null`, which `@BookText` treats as blank;
+   the `pom.xml` pins `jackson-bom`, so the implementation step should verify records bind correctly
+   with that version.
+4. Existing tests that post `Book`-shaped payloads or assert the old response shape will need
+   updating; the `id` ignored-on-input criterion relies on Jackson ignoring unknown properties (Spring
+   Boot default), which should be covered by a test.
+5. `GET /books` previously serialized the entity; confirm no UI code depends on any other field.
+6. New custom constraint is a small abstraction justified solely by assumption 7; it must not grow
+   beyond `BookText`.
