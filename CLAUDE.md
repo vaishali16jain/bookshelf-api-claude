@@ -14,7 +14,7 @@ capstone exercise. Applies to every Claude Code session here.
   Prettier on `.js/.html/.css/.md/.json`)
 - Dependency audit (OSV): `python .claude/skills/code-review-skill/scripts/osv_audit.py`
   (exit 0 = clean, 1 = vulnerable, 2 = audit could not run)
-- Hook tests: `node --test ".claude/hooks/*.test.js"` (use the glob; a bare directory fails on
+- Hook and script tests: `node --test ".claude/hooks/*.test.js" ".claude/scripts/*.test.js"` (use the glob; a bare directory fails on
   Node 22)
 - Prerequisites: JDK 17, Maven, **Node.js** (both hooks run on `node`; without it they do not run),
   Python 3 (audit script, `.docx` extraction), `gh` CLI, `uvx` (MCP server).
