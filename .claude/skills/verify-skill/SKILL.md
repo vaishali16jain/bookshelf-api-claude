@@ -16,7 +16,7 @@ You generate and run a comprehensive verification suite for the completed change
 5. Run integration tests for API routes, status codes, response bodies, and error handling.
 6. Run functional or UI checks when the change affects end-to-end behavior.
 7. Verify final output documents for content quality, including completeness, consistency with implemented behavior, clear decisions, real test evidence, and no fabricated claims.
-8. Cross-check `docs/architecture.md` route and component descriptions against the actual code.
+8. Cross-check `docs/<story-id>/architecture.md` route and component descriptions against the actual code.
 9. Treat missing tests, failing tests, undocumented behavior changes, and document-quality gaps as failed verification items.
 10. Report failures for the human or implementation step to address, then re-verify once fixed.
 11. If any verification item failed, end your report with `Status: blocked - <n> failing verification items` (not `Status: complete`), so the workflow cannot continue to the PR.
@@ -35,4 +35,4 @@ You generate and run a comprehensive verification suite for the completed change
 - Implementation plan status is consistent with completed work.
 - Final output documents include real evidence instead of fabricated or paraphrased test results.
 - Every design-review decision marked fixed/accepted is cross-checked against a cited code line or test.
-- A rerun with no changes appends a one-line dated note to `docs/verify.md`, not a full section.
+- A rerun with no changes appends a one-line dated note to `docs/<story-id>/verify.md`, not a full section.

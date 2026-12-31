@@ -5,12 +5,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.bookshelf.repository.BookRepository;
 import java.util.Map;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
@@ -278,14 +280,16 @@ class BookControllerTest {
         .perform(
             put("/books/{id}", id)
                 .contentType("application/json")
-                .content(objectMapper.writeValueAsString(Map.of("author", "New Author"))))
+                .content(
+                    objectMapper.writeValueAsString(
+                        Map.of("title", "Dune", "author", "New Author"))))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.author").value("New Author"))
         .andExpect(jsonPath("$.title").value("Dune"));
   }
 
   @Test
-  void updateBookIgnoresTitleInRequestBody() throws Exception {
+  void updateBookDoesNotChangeTitle() throws Exception {
     String response =
         mockMvc
             .perform(
@@ -330,7 +334,7 @@ class BookControllerTest {
         .perform(
             put("/books/{id}", id)
                 .contentType("application/json")
-                .content(objectMapper.writeValueAsString(Map.of("author", ""))))
+                .content(objectMapper.writeValueAsString(Map.of("title", "Dune", "author", ""))))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("please check the request payload"));
   }
@@ -341,7 +345,7 @@ class BookControllerTest {
         .perform(
             put("/books/{id}", "missing-id")
                 .contentType("application/json")
-                .content(objectMapper.writeValueAsString(Map.of("author", " "))))
+                .content(objectMapper.writeValueAsString(Map.of("title", "Dune", "author", " "))))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("please check the request payload"));
   }
@@ -365,7 +369,9 @@ class BookControllerTest {
         .perform(
             put("/books/{id}", id)
                 .contentType("application/json")
-                .content(objectMapper.writeValueAsString(Map.of("author", "a".repeat(256)))))
+                .content(
+                    objectMapper.writeValueAsString(
+                        Map.of("title", "Dune", "author", "a".repeat(256)))))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("please check the request payload"));
   }
@@ -389,7 +395,7 @@ class BookControllerTest {
         .perform(
             put("/books/{id}", id)
                 .contentType("application/json")
-                .content(objectMapper.writeValueAsString(Map.of())))
+                .content(objectMapper.writeValueAsString(Map.of("title", "Dune"))))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("please check the request payload"));
   }
@@ -400,7 +406,9 @@ class BookControllerTest {
         .perform(
             put("/books/{id}", "missing-id")
                 .contentType("application/json")
-                .content(objectMapper.writeValueAsString(Map.of("author", "New Author"))))
+                .content(
+                    objectMapper.writeValueAsString(
+                        Map.of("title", "Dune", "author", "New Author"))))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.message").value("no book present"));
   }
@@ -429,5 +437,227 @@ class BookControllerTest {
         .perform(delete("/books/{id}", "missing-id"))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.message").value("no book present"));
+  }
+
+  // ---- US-10: DTOs and Bean Validation ----
+
+  private ResultActions postJson(String json) throws Exception {
+    return mockMvc.perform(post("/books").contentType("application/json").content(json));
+  }
+
+  private ResultActions putJson(String id, String json) throws Exception {
+    return mockMvc.perform(put("/books/{id}", id).contentType("application/json").content(json));
+  }
+
+  private String createBookId() throws Exception {
+    String body =
+        postJson("{\"title\":\"Dune\",\"author\":\"Frank Herbert\"}")
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    return objectMapper.readTree(body).get("id").asText();
+  }
+
+  private static String fieldError(String field, String message) {
+    return "{\"field\":\"" + field + "\",\"message\":\"" + message + "\"}";
+  }
+
+  @Test
+  void createReturnsOnlyIdTitleAuthor() throws Exception {
+    String body =
+        postJson("{\"title\":\"Dune\",\"author\":\"Frank Herbert\"}")
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.id").isNotEmpty())
+            .andExpect(jsonPath("$.title").value("Dune"))
+            .andExpect(jsonPath("$.author").value("Frank Herbert"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    org.assertj.core.api.Assertions.assertThat(objectMapper.readTree(body).propertyNames())
+        .containsExactlyInAnyOrder("id", "title", "author");
+  }
+
+  @Test
+  void createTrimsTitleAndAuthor() throws Exception {
+    postJson("{\"title\":\"  Dune  \",\"author\":\" Frank Herbert \"}")
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.title").value("Dune"))
+        .andExpect(jsonPath("$.author").value("Frank Herbert"));
+  }
+
+  @Test
+  void createWithBlankTitleVariantsReturnsFieldError() throws Exception {
+    for (String json :
+        new String[] {
+          "{\"author\":\"A\"}",
+          "{\"title\":null,\"author\":\"A\"}",
+          "{\"title\":\"\",\"author\":\"A\"}",
+          "{\"title\":\"   \",\"author\":\"A\"}"
+        }) {
+      postJson(json)
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.message").value("please check the request payload"))
+          .andExpect(jsonPath("$.errors.length()").value(1))
+          .andExpect(jsonPath("$.errors[0].field").value("title"))
+          .andExpect(jsonPath("$.errors[0].message").value("must not be blank"));
+    }
+  }
+
+  @Test
+  void createWithBlankAuthorVariantsReturnsFieldError() throws Exception {
+    for (String json :
+        new String[] {
+          "{\"title\":\"T\"}",
+          "{\"title\":\"T\",\"author\":null}",
+          "{\"title\":\"T\",\"author\":\"\"}",
+          "{\"title\":\"T\",\"author\":\"   \"}"
+        }) {
+      postJson(json)
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.errors.length()").value(1))
+          .andExpect(jsonPath("$.errors[0].field").value("author"))
+          .andExpect(jsonPath("$.errors[0].message").value("must not be blank"));
+    }
+  }
+
+  @Test
+  void createWithBothBlankReturnsTwoOrderedErrors() throws Exception {
+    postJson("{\"title\":\"\",\"author\":\" \"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors.length()").value(2))
+        .andExpect(jsonPath("$.errors[0].field").value("author"))
+        .andExpect(jsonPath("$.errors[1].field").value("title"));
+  }
+
+  @Test
+  void createLengthBoundariesAreMeasuredOnTrimmedValue() throws Exception {
+    postJson("{\"title\":\"" + "a".repeat(256) + "\",\"author\":\"A\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("title"))
+        .andExpect(jsonPath("$.errors[0].message").value("must be at most 255 characters"));
+    postJson("{\"title\":\"T\",\"author\":\"" + "a".repeat(256) + "\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("author"));
+    postJson("{\"title\":\"" + "a".repeat(255) + "\",\"author\":\"A\"}")
+        .andExpect(status().isCreated());
+    postJson("{\"title\":\"T\",\"author\":\"" + "b".repeat(255) + "\"}")
+        .andExpect(status().isCreated());
+    postJson("{\"title\":\"  " + "c".repeat(255) + "  \",\"author\":\" A2 \"}")
+        .andExpect(status().isCreated());
+  }
+
+  @Test
+  void createWithControlCharacterOnlyTitleReturnsFieldError() throws Exception {
+    postJson("{\"title\":\"\\u0001\",\"author\":\"A\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("title"))
+        .andExpect(jsonPath("$.errors[0].message").value("must not be blank"));
+  }
+
+  @Test
+  void createIgnoresClientSuppliedId() throws Exception {
+    postJson("{\"id\":\"99\",\"title\":\"Dune\",\"author\":\"A\"}")
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.id").value(Matchers.not("99")));
+  }
+
+  @Test
+  void createWithWrongTypedOrMalformedBodyReturnsPlain400() throws Exception {
+    for (String json :
+        new String[] {
+          "{\"title\":{},\"author\":\"A\"}",
+          "{\"title\":[\"x\"],\"author\":\"A\"}",
+          "{ not json",
+          ""
+        }) {
+      postJson(json)
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.message").value("please check the request payload"))
+          .andExpect(jsonPath("$.errors").doesNotExist());
+    }
+  }
+
+  @Test
+  void createWithNumberTitleIsCoercedToString() throws Exception {
+    postJson("{\"title\":123,\"author\":\"A\"}")
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.title").value("123"));
+  }
+
+  @Test
+  void duplicateAndNotFoundBodiesHaveNoErrorsKey() throws Exception {
+    createBookId();
+    postJson("{\"title\":\"dune\",\"author\":\"frank herbert\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("record already exist"))
+        .andExpect(jsonPath("$.errors").doesNotExist());
+    mockMvc
+        .perform(delete("/books/{id}", "missing-id"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.errors").doesNotExist());
+  }
+
+  @Test
+  void getAllReturnsOnlyIdTitleAuthor() throws Exception {
+    createBookId();
+    String body =
+        mockMvc
+            .perform(get("/books"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    org.assertj.core.api.Assertions.assertThat(objectMapper.readTree(body).get(0).propertyNames())
+        .containsExactlyInAnyOrder("id", "title", "author");
+  }
+
+  @Test
+  void putValidReturnsTrimmedAuthorAndStoredTitle() throws Exception {
+    String id = createBookId();
+    String body =
+        putJson(id, "{\"title\":\"  Other  \",\"author\":\"  New Author \"}")
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(id))
+            .andExpect(jsonPath("$.title").value("Dune"))
+            .andExpect(jsonPath("$.author").value("New Author"))
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+    org.assertj.core.api.Assertions.assertThat(objectMapper.readTree(body).propertyNames())
+        .containsExactlyInAnyOrder("id", "title", "author");
+  }
+
+  @Test
+  void putInvalidBodiesReturnFieldErrors() throws Exception {
+    String id = createBookId();
+    putJson(id, "{\"author\":\"A\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("title"))
+        .andExpect(jsonPath("$.errors[0].message").value("must not be blank"));
+    putJson(id, "{\"title\":\"T\",\"author\":\"" + "a".repeat(256) + "\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("author"))
+        .andExpect(jsonPath("$.errors[0].message").value("must be at most 255 characters"));
+    putJson(id, "{\"title\":\" \",\"author\":\"\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors.length()").value(2));
+    putJson(id, "{ bad")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors").doesNotExist());
+  }
+
+  @Test
+  void putInvalidBodyWithUnknownIdReturns400BeforeLookup() throws Exception {
+    putJson("missing-id", "{\"title\":\"\",\"author\":\"A\"}")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors[0].field").value("title"));
+  }
+
+  @Test
+  void putValidBodyWithUnknownIdReturns404() throws Exception {
+    putJson("missing-id", "{\"title\":\"T\",\"author\":\"A\"}")
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.message").value("no book present"))
+        .andExpect(jsonPath("$.errors").doesNotExist());
   }
 }

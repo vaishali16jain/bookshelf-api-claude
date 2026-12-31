@@ -3,9 +3,11 @@
 - Each story is worked on its own `us-xxx-<slug>` branch (e.g. `us-106-unique-book-constraint`).
   The orchestrator-agent works on whichever branch is already checked out and never creates or
   switches branches itself.
-- Commit each SDLC step's artifacts as its own commit, scoped to that step (e.g.
-  "US-106 step 5: implementation", "US-106 step 8: PR description and changelog") — do not
-  squash multiple steps into one commit.
+- No per-step commits. Make a single commit at the very end of the workflow, right before
+  `git push`, containing the code, tests, `CHANGELOG.md`, and the story docs. Review `git status` before
+  committing.
+- Story docs live in `docs/<story-id>/` (`<story-id>` = `US-<N>`, N the numeric part of the
+  Jira key, e.g. SCRUM-10 -> `US-10`) and are committed with the code.
 - Prefer new commits over amending; never amend a commit that has already been pushed.
 - Never force-push, `git reset --hard`, or discard uncommitted work without checking
   `git status` first and confirming with the human.

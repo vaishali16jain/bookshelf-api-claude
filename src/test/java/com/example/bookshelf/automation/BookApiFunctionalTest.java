@@ -107,7 +107,7 @@ class BookApiFunctionalTest extends AbstractTestNGSpringContextTests {
 
     given()
         .contentType(ContentType.JSON)
-        .body(Map.of("author", "New Author"))
+        .body(Map.of("title", "Dune", "author", "New Author"))
         .when()
         .put("/books/{id}", id)
         .then()
@@ -158,7 +158,7 @@ class BookApiFunctionalTest extends AbstractTestNGSpringContextTests {
   void updatingMissingBookReturns404WithMessage() {
     given()
         .contentType(ContentType.JSON)
-        .body(Map.of("author", "New Author"))
+        .body(Map.of("title", "Dune", "author", "New Author"))
         .when()
         .put("/books/does-not-exist")
         .then()

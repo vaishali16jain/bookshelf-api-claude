@@ -1,6 +1,8 @@
 package com.example.bookshelf.exception;
 
 import com.example.bookshelf.model.Book;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,6 +10,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -58,5 +61,22 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(new ErrorResponse("please check the request payload"));
+  }
+
+  // Bean Validation failures on request DTOs: keep the generic message, add per-field detail.
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(new ErrorResponse("please check the request payload", fieldErrors(ex)));
+  }
+
+  // Spring does not guarantee the order of field errors, so sort for a stable response.
+  List<ErrorResponse.FieldError> fieldErrors(MethodArgumentNotValidException ex) {
+    return ex.getBindingResult().getFieldErrors().stream()
+        .map(e -> new ErrorResponse.FieldError(e.getField(), e.getDefaultMessage()))
+        .sorted(
+            Comparator.comparing(ErrorResponse.FieldError::field)
+                .thenComparing(ErrorResponse.FieldError::message))
+        .toList();
   }
 }

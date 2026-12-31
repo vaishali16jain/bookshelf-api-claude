@@ -1,5 +1,6 @@
 package com.example.bookshelf.service;
 
+import com.example.bookshelf.dto.BookText;
 import com.example.bookshelf.exception.BookNotFoundException;
 import com.example.bookshelf.exception.DuplicateBookException;
 import com.example.bookshelf.exception.InvalidBookException;
@@ -10,8 +11,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class BookService {
-
-  private static final int MAX_LENGTH = 255;
 
   private final BookRepository bookRepository;
 
@@ -60,7 +59,7 @@ public class BookService {
   // Trims surrounding whitespace, then validates, so "Dune" and "Dune " are the same book.
   private String clean(String value) {
     String trimmed = value == null ? null : value.trim();
-    if (trimmed == null || trimmed.isEmpty() || trimmed.length() > MAX_LENGTH) {
+    if (trimmed == null || trimmed.isEmpty() || trimmed.length() > BookText.MAX_LENGTH) {
       throw new InvalidBookException();
     }
     return trimmed;

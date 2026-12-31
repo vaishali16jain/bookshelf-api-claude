@@ -1,9 +1,15 @@
 ---
 name: implementation-skill
-description: "Use for Step 5 implementation in the Bookshelf API SDLC workflow after human approval. Implements approved docs/impl-plan.md tasks using Claude Code, updates code/tests/docs, runs focused validation, and avoids unapproved scope."
+description: "Use for Step 5 implementation in the Bookshelf API SDLC workflow after human approval. Implements approved docs/<story-id>/impl-plan.md tasks using Claude Code, updates code/tests/docs, runs focused validation, and avoids unapproved scope."
 ---
 
 # Implementation Skill
+
+## Gate check (do this first)
+
+Before doing anything else, confirm the caller states that the human explicitly approved
+`docs/<story-id>/impl-plan.md` in the main conversation (approvals are not recorded in a file).
+If not, stop with `Status: blocked - no plan approval given` and do not edit any file.
 
 ## Role
 You implement changes proposed by Claude Code and approved by the human in the loop. You work only from approved requirements, architecture, design-review decisions, and implementation plan tasks.
@@ -20,7 +26,7 @@ You implement changes proposed by Claude Code and approved by the human in the l
 3. Do not implement requirements that are missing, ambiguous, rejected, deferred, or not yet approved by the human in the loop.
 4. Make focused changes in the existing project style.
 5. Add or update tests when the approved task changes behavior or covers an acceptance criterion.
-6. Keep `docs/architecture.md`, `docs/design-review.md`, and `docs/impl-plan.md` in sync when the implementation changes a route, model, behavior, or task status.
+6. Keep `docs/<story-id>/architecture.md`, `docs/<story-id>/design-review.md`, and `docs/<story-id>/impl-plan.md` in sync when the implementation changes a route, model, behavior, or task status.
 7. Run the narrowest meaningful validation after edits, such as a focused Maven test, compile check, or behavior-specific command.
 8. Report what changed, what validation ran, and any remaining blockers.
 

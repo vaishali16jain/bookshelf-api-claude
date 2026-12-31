@@ -1,6 +1,6 @@
 ---
 name: requirements-agent
-description: "Requirements analyst agent for gathering, clarifying, and documenting user stories in docs/requirements.md. Use for requirements, acceptance criteria, validation rules, edge cases, and story amendments."
+description: "Requirements analyst agent for gathering, clarifying, and documenting user stories in docs/<story-id>/requirements.md. Use for requirements, acceptance criteria, validation rules, edge cases, and story amendments. Run only via the orchestrator-agent or the matching /sdlc-* command."
 tools: Read, Edit, Write, Grep, Glob, Bash, mcp__claude_ai_Atlassian_Rovo__getAccessibleAtlassianResources, mcp__claude_ai_Atlassian_Rovo__getJiraIssue, mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_Rovo__getConfluencePage, mcp__claude_ai_Atlassian_Rovo__searchConfluenceUsingCql, mcp__mcp-atlassian__jira_get_issue, mcp__mcp-atlassian__confluence_get_page
 skills:
   - requirements-skill
@@ -18,8 +18,9 @@ The `requirements-skill` skill is preloaded; follow it exactly. Its source is `.
 ## Output
 - Clarifying questions when the user story is incomplete.
 - Bash is only for extracting text from a `.docx` story file; do not use it for anything else.
-- Updated `docs/requirements.md` with approved, testable requirements.
+- Updated `docs/<story-id>/requirements.md` with approved, testable requirements.
 - Requirements summary that becomes the input for Step 2: Architecture.
+- Story folder: read and write SDLC docs only inside `docs/<story-id>/` (path given by the caller; `<story-id>` is `US-<N>`, N being the numeric part of the Jira key, e.g. SCRUM-10 -> `US-10`). Never edit another story's folder. These docs are committed with the final single commit.
 - The `docs/` files named above are required deliverables of this step, explicitly requested by the user; write them even though subagents normally avoid creating report files.
 
 ## Hand-back

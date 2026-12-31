@@ -1,7 +1,10 @@
 package com.example.bookshelf.controller;
 
-import com.example.bookshelf.model.Book;
+import com.example.bookshelf.dto.BookCreateRequest;
+import com.example.bookshelf.dto.BookResponse;
+import com.example.bookshelf.dto.BookUpdateRequest;
 import com.example.bookshelf.service.BookService;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,20 +29,22 @@ public class BookController {
   }
 
   @GetMapping
-  public List<Book> getAllBooks(
+  public List<BookResponse> getAllBooks(
       @RequestParam(required = false) String title, @RequestParam(required = false) String author) {
-    return bookService.findAll(title, author);
+    return bookService.findAll(title, author).stream().map(BookResponse::from).toList();
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public Book addBook(@RequestBody Book incoming) {
-    return bookService.create(incoming.getTitle(), incoming.getAuthor());
+  public BookResponse addBook(@Valid @RequestBody BookCreateRequest request) {
+    return BookResponse.from(bookService.create(request.title(), request.author()));
   }
 
   @PutMapping("/{id}")
-  public Book updateBook(@PathVariable String id, @RequestBody Book incoming) {
-    return bookService.updateAuthor(id, incoming.getAuthor());
+  public BookResponse updateBook(
+      @PathVariable String id, @Valid @RequestBody BookUpdateRequest request) {
+    // Title is validated but not changed: PUT updates only the author (Q-1 Option A).
+    return BookResponse.from(bookService.updateAuthor(id, request.author()));
   }
 
   @DeleteMapping("/{id}")

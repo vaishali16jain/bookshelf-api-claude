@@ -1,4 +1,4 @@
-# Pull Request: US-106 — Enforce unique book constraint at DB level
+# Pull Request: US-6 — Enforce unique book constraint at DB level
 
 _Jira reference: [SCRUM-6](https://epam-testing.atlassian.net/browse/SCRUM-6)_
 _Branch: `us-106-unique-book-constraint` → `main`_
@@ -7,7 +7,7 @@ _Existing PR: [#2](https://github.com/vaishali16jain/bookshelf-api-claude/pull/2
 
 ## Summary
 
-US-102's duplicate-book check (`existsByTitleIgnoreCaseAndAuthorIgnoreCase`
+US-2's duplicate-book check (`existsByTitleIgnoreCaseAndAuthorIgnoreCase`
 before `save()`) is a classic check-then-act race: two concurrent `POST
 /books` requests for the same title/author can both pass the pre-check before
 either row is written, producing two duplicate rows. This change adds a
@@ -59,17 +59,17 @@ plus one new exception mapping.
   race that slips past the pre-check) propagates out of `create()`
   unhandled, so `GlobalExceptionHandler` can catch it.
 - **`docs/impl-plan.md`, `docs/implementation.md`** — updated with the
-  US-106 task list and implementation notes (Step 4/5 artifacts).
+  US-6 task list and implementation notes (Step 4/5 artifacts).
 - `BookController.java` and `BookService.java` have **zero line changes** in
   this story — confirmed by `git show 9ab4c0c --stat` and independently
   re-confirmed in code review and verification. No new route was added, and
-  the existing pre-check 400/"record already exist" contract from US-102 is
+  the existing pre-check 400/"record already exist" contract from US-2 is
   unchanged.
 
 ## Test Evidence
 
 All evidence below is reproduced from the Step 7 verification run recorded
-in `docs/verify.md` § "2026-12-28 - SCRUM-6 / US-106" (re-run independently
+in `docs/verify.md` § "2026-12-28 - SCRUM-6 / US-6" (re-run independently
 of the implementer's and reviewer's own runs). See `docs/verify.md` for the
 full report, including the complete verification matrix mapping every
 acceptance criterion to a named test.
@@ -94,21 +94,21 @@ verification (3 runs). Every single run produced exactly one `201` and one
 genuine H2 unique-index violation in the Hibernate log — no flakiness
 observed across any of the 12 runs.
 
-**Regression check (US-101/US-102):** `BookControllerTest` (24 tests, all
+**Regression check (US-1/US-2):** `BookControllerTest` (24 tests, all
 pre-existing and unchanged by this story) and `BookApiFunctionalTest`
 (7 TestNG/Selenium tests, unchanged by this story) both passed with 0
 failures/errors/skipped, confirming no regression. `BookController` and
-`BookService` have zero source changes in this story, so no US-102 behavior
+`BookService` have zero source changes in this story, so no US-2 behavior
 was at risk.
 
 Full detail, including the dual-provider Surefire reporting caveat observed
 for single-class `BookConcurrencyTest` runs (a pre-existing, documented
-artifact of this project's JUnit+TestNG configuration, not a US-106 defect),
+artifact of this project's JUnit+TestNG configuration, not a US-6 defect),
 is in `docs/verify.md`.
 
 ### 2026-12-30 rerun test evidence (independent re-execution, same code)
 
-Recorded in `docs/verify.md` § "2026-12-30 - SCRUM-6 / US-106 (rerun) -
+Recorded in `docs/verify.md` § "2026-12-30 - SCRUM-6 / US-6 (rerun) -
 re-verification, no changes". No test, production, or dependency file
 changed since the `9ab4c0c3` implementation commit; the suites were run
 fresh rather than re-citing the figures above.
@@ -159,7 +159,7 @@ dependency addition.
   chain to patched versions; this should not block this PR.
 - Entity-as-request-model coupling and the single-user/no-authentication
   scope remain intentionally out of scope, as previously documented in
-  `docs/design-review.md` for US-101/US-102 and unchanged by this story.
+  `docs/design-review.md` for US-1/US-2 and unchanged by this story.
 
 See `docs/verify.md` for the complete verification report and
 `docs/review.md` for the complete code review report, including the
@@ -168,7 +168,7 @@ rerun entries confirming no drift.
 
 ## Reviewer Checklist
 
-Please confirm each item against `docs/requirements.md` § US-106
+Please confirm each item against `docs/requirements.md` § US-6
 ("Acceptance criteria") and the cited tests before approving:
 
 - [ ] **Correctness** — Unique `title`/`author` creates still succeed and
@@ -192,7 +192,7 @@ Please confirm each item against `docs/requirements.md` § US-106
       path (pre-check or DB constraint); confirm in the Hibernate logs cited
       in `docs/verify.md`.
 - [ ] **Test coverage** — All three required automated-test categories from
-      `docs/requirements.md` § US-106 are present and distinct: pre-check
+      `docs/requirements.md` § US-6 are present and distinct: pre-check
       rejection, DB-constraint rejection, and no regression for distinct
       books.
 - [ ] **Code clarity** — `normalize()` is a single method used by both
@@ -232,7 +232,7 @@ reconfirmed. The **Summary**, **Changes Made**, **Test Evidence**, **Known
 Limitations**, and **Reviewer Checklist** sections below are otherwise
 unchanged from the original 2026-12-28 PR content, since no new change
 warrants rewriting them. See `docs/verify.md` § "2026-12-30 - SCRUM-6 /
-US-106 (rerun)" and `docs/review.md` § "2026-12-30 - SCRUM-6 / US-106
+US-6 (rerun)" and `docs/review.md` § "2026-12-30 - SCRUM-6 / US-6
 (rerun)" for the full rerun detail.
 
 ## 2026-12-31 correction
@@ -240,7 +240,7 @@ US-106 (rerun)" and `docs/review.md` § "2026-12-30 - SCRUM-6 / US-106
 - The "52 tests, 0 failures" figures above were true for CI (Linux + Xvfb) only. On a Windows
   desktop the UI test failed 3 of 3 runs because Chrome does not run CSS animations in a hidden
   page; the test now disables animations. Current local result: 53 JUnit + 7 TestNG = 60 tests,
-  0 failures (after US-106.1 and `BookConstraintRejectionTest`).
+  0 failures (after US-6.1 and `BookConstraintRejectionTest`).
 - `BookConcurrencyTest` does **not** force both requests past the pre-check (the barrier is before
   `perform`). The deterministic DB-constraint evidence is `BookConstraintRejectionTest`.
 - The Dependency Safety finding is fixed (`tomcat.version` 11.0.29, `httpclient5.version` 5.6.4;
