@@ -151,3 +151,44 @@ even under concurrent requests, and data integrity is guaranteed.
 - Allowing duplicates to be distinguished by casing (e.g. treating
   `"Dune"` and `"dune"` as different books) — case-insensitive matching is
   required, consistent with US-102.
+
+## US-106.1 (amendment) — Whitespace, legacy rows, PUT duplicates, constraint name
+
+_Decided by the human on 2026-12-31 (review items A-03, A-04, A-08, D-05)._
+
+### Functional requirements
+
+- **Whitespace trimming.** `POST /books` and `PUT /books/{id}` trim leading and trailing
+  whitespace from `title` and `author` before validating, storing, and checking for duplicates.
+  `"Dune"` and `"Dune "` are the same book. A value that is blank after trimming is rejected as
+  before (`400`, `"please check the request payload"`); the 255-character limit applies to the
+  trimmed value.
+- **Legacy rows.** At application startup, every existing book whose normalized columns are
+  `NULL` (written before US-106) is backfilled, so the DB unique constraint covers all rows. If
+  two legacy rows collide once normalized, the second is left unnormalized and a warning is
+  logged; startup must not fail.
+- **PUT duplicates.** `PUT /books/{id}` gets no application-level duplicate pre-check. Behaviour
+  is unchanged: if the new (title, author) collides with another normalized row, the DB
+  constraint rejects it (`400`, `"record already exist"`). Collisions with an unnormalized row are
+  not detected; this is accepted.
+- **Constraint name.** The unique constraint is named `uk_book_normalized_title_author`. The
+  exception handler maps a `DataIntegrityViolationException` to `400 "record already exist"` only
+  when it is this constraint (or, for older databases, the `NORMALIZED_TITLE` /
+  `NORMALIZED_AUTHOR` columns). Any other integrity violation returns `400` with
+  `"please check the request payload"` and is logged.
+
+### Acceptance criteria
+
+- `POST` with `" Dune "` / `" Frank Herbert "` stores `"Dune"` / `"Frank Herbert"`, and a later
+  `POST` of `"Dune"` / `"Frank Herbert"` is rejected as a duplicate.
+- `PUT` with a padded author stores the trimmed author.
+- A legacy row with `NULL` normalized columns is normalized after startup; a `POST` duplicating it
+  is then rejected.
+- A non-duplicate integrity violation returns `400 "please check the request payload"`.
+- Automated tests cover each of the above.
+
+### Out of scope
+
+- Changing the `PUT` contract beyond the above, a request DTO, or Unicode case-folding changes.
+- Migrating existing databases to the new constraint name: a database created before this
+  amendment keeps its auto-named constraint.

@@ -1,5 +1,7 @@
 package com.example.bookshelf.exception;
 
+import com.example.bookshelf.model.Book;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -31,15 +33,24 @@ public class GlobalExceptionHandler {
 
   // A duplicate (title, author) that slips past the application-level pre-check due to a
   // concurrent race is rejected by the DB-level unique constraint instead; map it to the same
-  // contract as the pre-check path so callers cannot distinguish the two.
+  // contract as the pre-check path so callers cannot distinguish the two. Any other integrity
+  // violation is not a duplicate, so it gets the generic bad-payload message.
   @ExceptionHandler(DataIntegrityViolationException.class)
   public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
       DataIntegrityViolationException ex) {
-    // Any integrity violation is reported as a duplicate, so log the real cause to keep a
-    // non-duplicate violation (e.g. a future constraint) diagnosable.
-    log.warn("Data integrity violation mapped to duplicate response: {}", ex.getMessage());
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-        .body(new ErrorResponse(new DuplicateBookException().getMessage()));
+    log.warn("Data integrity violation: {}", ex.getMessage());
+    String message =
+        isBookUniqueViolation(ex)
+            ? new DuplicateBookException().getMessage()
+            : new InvalidBookException().getMessage();
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(message));
+  }
+
+  // Matches the named constraint, or its columns for databases created before it was named.
+  private boolean isBookUniqueViolation(DataIntegrityViolationException ex) {
+    String cause = String.valueOf(ex.getMostSpecificCause().getMessage()).toLowerCase(Locale.ROOT);
+    return cause.contains(Book.UNIQUE_CONSTRAINT_NAME)
+        || (cause.contains("normalized_title") && cause.contains("normalized_author"));
   }
 
   // Catches malformed/unreadable JSON so the error contract stays consistent for any bad payload.

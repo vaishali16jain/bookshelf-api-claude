@@ -19,9 +19,9 @@ public class BookService {
     this.bookRepository = bookRepository;
   }
 
-  public Book create(String title, String author) {
-    validateField(title);
-    validateField(author);
+  public Book create(String rawTitle, String rawAuthor) {
+    String title = clean(rawTitle);
+    String author = clean(rawAuthor);
     if (bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase(title, author)) {
       throw new DuplicateBookException();
     }
@@ -44,8 +44,8 @@ public class BookService {
     return bookRepository.findAll();
   }
 
-  public Book updateAuthor(String id, String author) {
-    validateField(author);
+  public Book updateAuthor(String id, String rawAuthor) {
+    String author = clean(rawAuthor);
     Book book = bookRepository.findById(id).orElseThrow(BookNotFoundException::new);
     book.setAuthor(author);
     return bookRepository.save(book);
@@ -56,9 +56,12 @@ public class BookService {
     bookRepository.delete(book);
   }
 
-  private void validateField(String value) {
-    if (value == null || value.isBlank() || value.length() > MAX_LENGTH) {
+  // Trims surrounding whitespace, then validates, so "Dune" and "Dune " are the same book.
+  private String clean(String value) {
+    String trimmed = value == null ? null : value.trim();
+    if (trimmed == null || trimmed.isEmpty() || trimmed.length() > MAX_LENGTH) {
       throw new InvalidBookException();
     }
+    return trimmed;
   }
 }

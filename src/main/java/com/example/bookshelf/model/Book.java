@@ -13,8 +13,13 @@ import java.util.Locale;
 
 @Entity
 @Table(
-    uniqueConstraints = @UniqueConstraint(columnNames = {"normalized_title", "normalized_author"}))
+    uniqueConstraints =
+        @UniqueConstraint(
+            name = Book.UNIQUE_CONSTRAINT_NAME,
+            columnNames = {"normalized_title", "normalized_author"}))
 public class Book {
+  public static final String UNIQUE_CONSTRAINT_NAME = "uk_book_normalized_title_author";
+
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
@@ -49,6 +54,14 @@ public class Book {
 
   public void setAuthor(String author) {
     this.author = author;
+  }
+
+  public boolean needsNormalization() {
+    return normalizedTitle == null || normalizedAuthor == null;
+  }
+
+  public void backfillNormalized() {
+    normalize();
   }
 
   @PrePersist

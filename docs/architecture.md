@@ -471,3 +471,16 @@ otherwise change matching semantics, since no requirement calls for that.
   endpoint's success path; `BookController` and `BookService` source stays
   untouched in this story except for the DB write already going through
   `BookRepository.save`.
+
+## US-106.1 amendment (2026-12-31)
+
+- `BookService` trims `title`/`author` (create and PUT) before validation, storage, and the
+  duplicate pre-check.
+- The unique constraint is named `uk_book_normalized_title_author` (`Book.UNIQUE_CONSTRAINT_NAME`).
+  `GlobalExceptionHandler` returns `400 "record already exist"` only for that constraint (or its
+  columns, for older databases); other integrity violations return `400 "please check the request
+  payload"`. Databases created earlier keep their auto-named constraint.
+- `LegacyBookBackfill` (an `ApplicationRunner`) fills the normalized columns of pre-US-106 rows at
+  startup and logs, without failing, any row that collides once normalized.
+- `PUT /books/{id}` still has no duplicate pre-check; a collision with a normalized row is rejected
+  by the DB constraint.
