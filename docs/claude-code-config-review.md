@@ -27,58 +27,58 @@ break a rule or the workflow · **Medium** = something wrong or fragile that sho
 
 Working-tree changes only; **nothing is committed or pushed**.
 
-| Item | Status | What was done / evidence |
-| ---- | ------ | ------------------------ |
-| A-05 | **Fixed** | `tomcat.version` → 11.0.29, `httpclient5.version` → 5.6.4. `osv_audit.py`: 180 coordinates, 0 vulnerable, exit 0 |
-| A-06 | **Fixed** | Removed unused `dotenv-java` from `pom.xml` |
-| A-01 | **Fixed** | Root cause measured (hidden Chrome page → animations never run). Test disables CSS animations. Full suite passed 2 of 2 runs after 3 of 3 failures before |
-| A-02 | **Fixed** | New `BookConstraintRejectionTest` (pre-check stubbed to miss, real H2, asserts `400 "record already exist"` and one row); `BookConcurrencyTest` Javadoc corrected |
-| A-04 | **Partly fixed** | Handler now logs the underlying exception. Constraint naming/matching **not done**: renaming the constraint under `ddl-auto=update` could add a second unique index to the live `./data` DB. Needs a decision |
-| D-01 / D-02 | **Partly fixed** | `CHANGELOG.md` corrected. `docs/pr.md`, `docs/verify.md`, `docs/review.md` still carry the old claims (they are dated SDLC records; fix by rerunning Steps 6-8) |
-| Full suite | **Pass** | 46 JUnit + 7 TestNG = 53 tests, 0 failures, `BUILD SUCCESS` (twice); `spotless:check` passes |
-| F-02 | **Fixed** | `settings.json`: `ask` for `git push` / `gh pr create`, `deny` for `gh pr merge` and nested `.env` reads (Bash and PowerShell forms). JSON validated; the permission rules have **not** been exercised in a live session |
-| F-08 | **Fixed** | `Edit` added to `code-review-agent` tools; skill says to append, never rewrite |
-| F-09 | **Fixed** | `osv_audit.py` maps any unexpected exception to exit 2; `py_compile` passes and the earlier run exits 0 |
-| F-13 | **Fixed** | `code-review-skill`, `verify-skill`, and the orchestrator now treat any `fail` as `Status: blocked` |
-| F-15 | **Fixed** | Dropped the unreadable `checklist.xlsx` precedence clause; embedded table is the source of truth |
-| F-16 | **Fixed** | Orchestrator passes the base branch to subagents |
-| F-22 | **New, open** | `orchestrator-agent.md` is git-ignored by your global ignore and was never committed (see F-22) |
-| **Blocked on you** | A-03 / D-05 | Needs a requirement decision: PUT duplicates, whitespace trimming, legacy rows |
-| **Blocked on you** | D-03 | Splitting PR #2 needs a force-push; needs your explicit OK |
-| F-01 | **Fixed and observed** | Node v26.15.1 installed. PreToolUse command is now `node … \|\| exit 2` (fails closed). Observed live: in this session, whose PATH predates the Node install, the hook blocked a harmless shell command with `node: command not found` instead of allowing it. **Restart VS Code / Claude Code** so the session picks up Node |
-| F-03 / F-06 | **Fixed** | `pre-tool-use.js` rewritten (logic exported as `evaluate()`). Original 32-case matrix against the real hook: **30 OK, 0 GAP** (the other 2 are push/PR, gated by `permissions.ask`). New `pre-tool-use.test.js`: 82 tests, all pass, including normal commands that must stay allowed |
-| F-12 | **Fixed** | `post-tool-use.js` rejects paths outside the project or with unsafe characters; Java formatter failure exits 2. Exercised: clean Java 0, markdown 0, outside-project 0, unsafe path 0, Java syntax error 2 |
-| F-11 | **Partly fixed** | Prettier pinned to 3.10.3. MCP servers (`uvx mcp-atlassian`, `npx -y …server-github`) still unpinned; waiting on the F-07/F-10 decision |
-| F-14 | **Fixed** | Direct `sdlc-*` commands now say when to commit, require visible approval for the previous gate, and block on `fail` |
-| F-17 | **Fixed** | CLAUDE.md, `secrets.md`, README updated (Node prerequisite, Confluence vars, permissions, CI, stale US-101 wording). They still describe the `github` and `jira` MCP entries as they exist today |
-| F-19 | **Fixed** | New `.github/workflows/claude-tooling.yml` runs `node --test .claude/hooks/`, `py_compile` on the audit script, and JSON validity. **Not yet run on GitHub** (needs a push) |
-| F-20 | **Fixed** | Removed the false `CHANGELOG.md` deliverable from 7 agents; `pr-agent` input wording corrected |
-| F-21 | **Partly fixed** | `$schema` added to `settings.json`. `model:` and `argument-hint:` not changed (optional) |
-| F-22 | **Fixed** | `.gitignore` now un-ignores `.claude/agents/*`; `git status` shows `orchestrator-agent.md` as untracked. **Still needs `git add` and a commit** |
-| **Needs a decision** | F-04, F-05, F-07, F-10 | Orchestrator nesting smoke test, approval-record design, removing the `jira` / `github` MCP entries |
-| Not started | A-07..A-10, D-04, D-06 (rerun-note placement), F-18 | Low-priority code/UI/test-infra items need requirement decisions or are cosmetic; F-18 is the uncommitted `git.md` edit |
+| Item                 | Status                                              | What was done / evidence                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-05                 | **Fixed**                                           | `tomcat.version` → 11.0.29, `httpclient5.version` → 5.6.4. `osv_audit.py`: 180 coordinates, 0 vulnerable, exit 0                                                                                                                                                                                                                                                                    |
+| A-06                 | **Fixed**                                           | Removed unused `dotenv-java` from `pom.xml`                                                                                                                                                                                                                                                                                                                                         |
+| A-01                 | **Fixed**                                           | Root cause measured (hidden Chrome page → animations never run). Test disables CSS animations. Full suite passed 2 of 2 runs after 3 of 3 failures before                                                                                                                                                                                                                           |
+| A-02                 | **Fixed**                                           | New `BookConstraintRejectionTest` (pre-check stubbed to miss, real H2, asserts `400 "record already exist"` and one row); `BookConcurrencyTest` Javadoc corrected                                                                                                                                                                                                                   |
+| A-04                 | **Partly fixed**                                    | Handler now logs the underlying exception. Constraint naming/matching **not done**: renaming the constraint under `ddl-auto=update` could add a second unique index to the live `./data` DB. Needs a decision                                                                                                                                                                       |
+| D-01 / D-02          | **Partly fixed**                                    | `CHANGELOG.md` corrected. `docs/pr.md`, `docs/verify.md`, `docs/review.md` still carry the old claims (they are dated SDLC records; fix by rerunning Steps 6-8)                                                                                                                                                                                                                     |
+| Full suite           | **Pass**                                            | 46 JUnit + 7 TestNG = 53 tests, 0 failures, `BUILD SUCCESS` (twice); `spotless:check` passes                                                                                                                                                                                                                                                                                        |
+| F-02                 | **Fixed**                                           | `settings.json`: `ask` for `git push` / `gh pr create`, `deny` for `gh pr merge` and nested `.env` reads (Bash and PowerShell forms). JSON validated; the permission rules have **not** been exercised in a live session                                                                                                                                                            |
+| F-08                 | **Fixed**                                           | `Edit` added to `code-review-agent` tools; skill says to append, never rewrite                                                                                                                                                                                                                                                                                                      |
+| F-09                 | **Fixed**                                           | `osv_audit.py` maps any unexpected exception to exit 2; `py_compile` passes and the earlier run exits 0                                                                                                                                                                                                                                                                             |
+| F-13                 | **Fixed**                                           | `code-review-skill`, `verify-skill`, and the orchestrator now treat any `fail` as `Status: blocked`                                                                                                                                                                                                                                                                                 |
+| F-15                 | **Fixed**                                           | Dropped the unreadable `checklist.xlsx` precedence clause; embedded table is the source of truth                                                                                                                                                                                                                                                                                    |
+| F-16                 | **Fixed**                                           | Orchestrator passes the base branch to subagents                                                                                                                                                                                                                                                                                                                                    |
+| F-22                 | **New, open**                                       | `orchestrator-agent.md` is git-ignored by your global ignore and was never committed (see F-22)                                                                                                                                                                                                                                                                                     |
+| **Blocked on you**   | A-03 / D-05                                         | Needs a requirement decision: PUT duplicates, whitespace trimming, legacy rows                                                                                                                                                                                                                                                                                                      |
+| **Blocked on you**   | D-03                                                | Splitting PR #2 needs a force-push; needs your explicit OK                                                                                                                                                                                                                                                                                                                          |
+| F-01                 | **Fixed and observed**                              | Node v26.15.1 installed. PreToolUse command is now `node … \|\| exit 2` (fails closed). Observed live: in this session, whose PATH predates the Node install, the hook blocked a harmless shell command with `node: command not found` instead of allowing it. **Restart VS Code / Claude Code** so the session picks up Node                                                       |
+| F-03 / F-06          | **Fixed**                                           | `pre-tool-use.js` rewritten (logic exported as `evaluate()`). Original 32-case matrix against the real hook: **30 OK, 0 GAP** (the other 2 are push/PR, gated by `permissions.ask`). New `pre-tool-use.test.js`: 82 tests, all pass, including normal commands that must stay allowed                                                                                               |
+| F-12                 | **Fixed**                                           | `post-tool-use.js` rejects paths outside the project or with unsafe characters; Java formatter failure exits 2. Exercised: clean Java 0, markdown 0, outside-project 0, unsafe path 0, Java syntax error 2                                                                                                                                                                          |
+| F-11                 | **Partly fixed**                                    | Prettier pinned to 3.10.3. MCP servers (`uvx mcp-atlassian`, `npx -y …server-github`) still unpinned; waiting on the F-07/F-10 decision                                                                                                                                                                                                                                             |
+| F-14                 | **Fixed**                                           | Direct `sdlc-*` commands now say when to commit, require visible approval for the previous gate, and block on `fail`                                                                                                                                                                                                                                                                |
+| F-17                 | **Fixed**                                           | CLAUDE.md, `secrets.md`, README updated (Node prerequisite, Confluence vars, permissions, CI, stale US-101 wording). They still describe the `github` and `jira` MCP entries as they exist today                                                                                                                                                                                    |
+| F-19                 | **Fixed**                                           | New `.github/workflows/claude-tooling.yml` runs `node --test ".claude/hooks/*.test.js"`, `py_compile` on the audit script, and JSON validity. **First GitHub run failed**: `node --test .claude/hooks/` (bare directory) worked on Node 26 locally but fails on the workflow's Node 22 with `Cannot find module`; reproduced locally with `npx node@22` and fixed by using the glob |
+| F-20                 | **Fixed**                                           | Removed the false `CHANGELOG.md` deliverable from 7 agents; `pr-agent` input wording corrected                                                                                                                                                                                                                                                                                      |
+| F-21                 | **Partly fixed**                                    | `$schema` added to `settings.json`. `model:` and `argument-hint:` not changed (optional)                                                                                                                                                                                                                                                                                            |
+| F-22                 | **Fixed**                                           | `.gitignore` now un-ignores `.claude/agents/*`; `git status` shows `orchestrator-agent.md` as untracked. Committed in `e7299c0`. The global ignore also hid `.claude/skills/*` and `.claude/scripts/*`, so those are un-ignored too                                                                                                                                                 |
+| **Needs a decision** | F-04, F-05, F-07, F-10                              | Orchestrator nesting smoke test, approval-record design, removing the `jira` / `github` MCP entries                                                                                                                                                                                                                                                                                 |
+| Not started          | A-07..A-10, D-04, D-06 (rerun-note placement), F-18 | Low-priority code/UI/test-infra items need requirement decisions or are cosmetic; F-18 (the `git.md` edit) is now committed                                                                                                                                                                                                                                                         |
 
 ---
 
 ## 1. Scorecard
 
-| Area                         | Verdict                    | Key issue                                                                     |
-| ---------------------------- | -------------------------- | ----------------------------------------------------------------------------- |
-| CLAUDE.md                    | Good, with doc drift       | MCP and formatting sections don't match `.mcp.json` / the hooks (F-17)        |
-| Rules (`.claude/rules/`)     | Good structure             | Rules are enforced by instructions only; `git.md` edit not committed (F-18)   |
-| Agents (`.claude/agents/`)   | Good, consistent hand-back | Orchestrator relies on nested subagents (F-04); code-review agent has no Edit (F-08) |
-| Skills (`.claude/skills/`)   | Good                       | `checklist.xlsx` can't be read (F-15); audit script exit-code clash (F-09)    |
-| Slash commands               | Adequate                   | Direct mode skips per-step commits and approval checks (F-14)                 |
-| Hooks                        | **Not running**            | Node.js not installed, so both hooks fail open (F-01); pattern gaps (F-03)    |
-| Settings / permissions       | Partial                    | No permission gate on `git push` / `gh pr create` (F-02)                      |
-| MCP (`.mcp.json`)            | Broken / stale             | `jira` entry invalid (F-07); `github` server deprecated and unused (F-10)     |
-| Session management / resume  | Weak                       | Approvals exist only in the conversation, so a new session can't see them (F-05) |
-| CI                           | Good for Java              | `.claude/**` (hooks) is never tested (F-19)                                   |
-| Application code (`src/main`) | Clean, small, readable    | PUT can create duplicates (A-03); every integrity error reported as a duplicate (A-04) |
-| Tests (`src/test`)           | Broad coverage             | **UI test fails 3/3 locally** (A-01); concurrency test doesn't force the race (A-02) |
-| Dependencies (`pom.xml`)     | **Fail**                   | 2 CRITICAL advisories incl. production Tomcat (A-05); unused `dotenv-java` (A-06) |
-| SDLC docs / CHANGELOG        | Thorough but overstated    | Claim 52/52 passing and a "forced" race, neither true (D-01, D-02)            |
-| PR #2 / delivery             | **Not reviewable as is**   | 37 commits / 74 files incl. all of US-102 + tooling, but described as US-106 only (D-03) |
+| Area                          | Verdict                    | Key issue                                                                                |
+| ----------------------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| CLAUDE.md                     | Good, with doc drift       | MCP and formatting sections don't match `.mcp.json` / the hooks (F-17)                   |
+| Rules (`.claude/rules/`)      | Good structure             | Rules are enforced by instructions only; `git.md` edit not committed (F-18)              |
+| Agents (`.claude/agents/`)    | Good, consistent hand-back | Orchestrator relies on nested subagents (F-04); code-review agent has no Edit (F-08)     |
+| Skills (`.claude/skills/`)    | Good                       | `checklist.xlsx` can't be read (F-15); audit script exit-code clash (F-09)               |
+| Slash commands                | Adequate                   | Direct mode skips per-step commits and approval checks (F-14)                            |
+| Hooks                         | **Not running**            | Node.js not installed, so both hooks fail open (F-01); pattern gaps (F-03)               |
+| Settings / permissions        | Partial                    | No permission gate on `git push` / `gh pr create` (F-02)                                 |
+| MCP (`.mcp.json`)             | Broken / stale             | `jira` entry invalid (F-07); `github` server deprecated and unused (F-10)                |
+| Session management / resume   | Weak                       | Approvals exist only in the conversation, so a new session can't see them (F-05)         |
+| CI                            | Good for Java              | `.claude/**` (hooks) is never tested (F-19)                                              |
+| Application code (`src/main`) | Clean, small, readable     | PUT can create duplicates (A-03); every integrity error reported as a duplicate (A-04)   |
+| Tests (`src/test`)            | Broad coverage             | **UI test fails 3/3 locally** (A-01); concurrency test doesn't force the race (A-02)     |
+| Dependencies (`pom.xml`)      | **Fail**                   | 2 CRITICAL advisories incl. production Tomcat (A-05); unused `dotenv-java` (A-06)        |
+| SDLC docs / CHANGELOG         | Thorough but overstated    | Claim 52/52 passing and a "forced" race, neither true (D-01, D-02)                       |
+| PR #2 / delivery              | **Not reviewable as is**   | 37 commits / 74 files incl. all of US-102 + tooling, but described as US-106 only (D-03) |
 
 ### What is done well
 
@@ -309,14 +309,14 @@ Working-tree changes only; **nothing is committed or pushed**.
 
 ### F-17 · Medium · Documentation doesn't match the configuration
 
-| Where                                     | Says                                                     | Reality                                                                                    |
-| ----------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `CLAUDE.md` Hooks and MCP                 | `.mcp.json` defines `mcp-atlassian` (Jira) and `github`  | Also defines a `jira` HTTP entry; `mcp-atlassian` also serves Confluence                   |
-| `CLAUDE.md`, `.claude/rules/secrets.md`   | Jira comes through `mcp-atlassian`                       | `requirements-skill` uses the **claude.ai Atlassian Rovo** connector first                 |
-| `.claude/rules/secrets.md:5-6`            | Lists `JIRA_*` and `GITHUB_PERSONAL_ACCESS_TOKEN`        | `.mcp.json` also uses `CONFLUENCE_URL/USERNAME/API_TOKEN`                                  |
-| `CLAUDE.md` Build/test, `code-quality.md` | PostToolUse runs Spotless on Java                        | Also runs Prettier on `.md/.json/.js/.html/.css`, and currently runs nothing at all (F-01) |
-| `CLAUDE.md`                               | "runs in the main conversation's orchestrator-agent invocation" | Unclear wording; see F-04                                                           |
-| `CLAUDE.md`                               | —                                                        | Doesn't mention `osv_audit.py`, `checklist.xlsx`, or the CI workflow                       |
+| Where                                     | Says                                                            | Reality                                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `CLAUDE.md` Hooks and MCP                 | `.mcp.json` defines `mcp-atlassian` (Jira) and `github`         | Also defines a `jira` HTTP entry; `mcp-atlassian` also serves Confluence                   |
+| `CLAUDE.md`, `.claude/rules/secrets.md`   | Jira comes through `mcp-atlassian`                              | `requirements-skill` uses the **claude.ai Atlassian Rovo** connector first                 |
+| `.claude/rules/secrets.md:5-6`            | Lists `JIRA_*` and `GITHUB_PERSONAL_ACCESS_TOKEN`               | `.mcp.json` also uses `CONFLUENCE_URL/USERNAME/API_TOKEN`                                  |
+| `CLAUDE.md` Build/test, `code-quality.md` | PostToolUse runs Spotless on Java                               | Also runs Prettier on `.md/.json/.js/.html/.css`, and currently runs nothing at all (F-01) |
+| `CLAUDE.md`                               | "runs in the main conversation's orchestrator-agent invocation" | Unclear wording; see F-04                                                                  |
+| `CLAUDE.md`                               | —                                                               | Doesn't mention `osv_audit.py`, `checklist.xlsx`, or the CI workflow                       |
 
 **Fix:** update CLAUDE.md, `secrets.md`, and README together after F-07, F-10, and F-01 are settled.
 
@@ -387,13 +387,13 @@ Working-tree changes only; **nothing is committed or pushed**.
   `mvn test`, two runs of `-Dtest=BookApiFunctionalTest`) with
   `java.lang.AssertionError: expected [Dune] but found []` at line 186. The other 51 tests passed.
   CI on PR #2 (Linux + Xvfb) reports success.
-- **Cause (measured, 2026-12-31; my first guess of an animation *race* was wrong):** a diagnostic
+- **Cause (measured, 2026-12-31; my first guess of an animation _race_ was wrong):** a diagnostic
   run showed `document.hidden = true`, `visibilityState = "hidden"`, and the `.book` card at
   `opacity: 0` three seconds after the book was added. Chrome doesn't run CSS animations in a page
   it considers hidden (the test's visible window was behind other windows), so the card's 300 ms
   fade-in never finishes, and Selenium's `getText()` returns `""` for an `opacity: 0` element.
   CI passes because under Xvfb the page counts as visible. A side issue:
-  `textToBePresentInElementLocated(…, "1")` is a *contains* check (it would also match `"10"`).
+  `textToBePresentInElementLocated(…, "1")` is a _contains_ check (it would also match `"10"`).
 - **Fix (applied):** the test now disables CSS animations after page load, waits with
   `textToBe(#book-count, "1")` and `visibilityOfElementLocated(.book-title)`, and keeps the visible
   Chrome window chosen in commit `925f55b`.
@@ -437,12 +437,12 @@ Working-tree changes only; **nothing is committed or pushed**.
 - **Fix:** ask the human for the required PUT-duplicate contract (code-quality rule: don't invent
   requirements). Then add a pre-check in `updateAuthor` (`existsBy…` excluding the same id) plus
   tests. Backfill legacy rows once (e.g. a startup `UPDATE book SET normalized_title = LOWER(title)…
-  WHERE normalized_title IS NULL`, or simply re-save all rows) so the DB constraint covers every row.
+WHERE normalized_title IS NULL`, or simply re-save all rows) so the DB constraint covers every row.
 
 ### A-04 · Medium · Every `DataIntegrityViolationException` becomes "record already exist", and nothing is logged
 
 - **File:** `src/main/java/com/example/bookshelf/exception/GlobalExceptionHandler.java:31-36`
-- **Evidence:** the handler maps *any* integrity violation (NOT NULL, length, FK, any future
+- **Evidence:** the handler maps _any_ integrity violation (NOT NULL, length, FK, any future
   constraint) to the duplicate message and drops the exception without logging it. The
   architecture doc records this as an accepted risk ("Risk — blanket exception mapping"). There is
   also no catch-all handler, so other failures (415, 405, 500) return Spring's default error JSON
@@ -457,14 +457,14 @@ Working-tree changes only; **nothing is committed or pushed**.
 - **File:** `pom.xml:24,29`
 - **Evidence:** `python .claude/skills/code-review-skill/scripts/osv_audit.py` (run 2026-12-31) →
   exit 1:
-  | Coordinate                         | Scope       | Advisory              | OSV severity | Fixed in   |
-  | ---------------------------------- | ----------- | --------------------- | ------------ | ---------- |
-  | `tomcat-embed-core:11.0.26`        | **compile** | GHSA-hjgg-fgrg-v37h (RewriteValve rule processing) | CRITICAL | **11.0.29** |
-  | `httpclient5:5.6.3`                | test        | GHSA-72q8-9rgw-5g6j (async client hostname verification) | CRITICAL | **5.6.4**  |
-  Both versions are **explicitly pinned** in `pom.xml` properties, so they won't move until
-  someone edits them. Real-world exposure is probably low: the app doesn't configure a
-  RewriteValve, and httpclient5 is test-only. But `docs/review.md` / `docs/verify.md` record
-  Dependency Safety as **Fail**, and the PR still went ahead as "non-blocking" (see D-04).
+  | Coordinate                                                                                 | Scope       | Advisory                                                 | OSV severity | Fixed in    |
+  | ------------------------------------------------------------------------------------------ | ----------- | -------------------------------------------------------- | ------------ | ----------- |
+  | `tomcat-embed-core:11.0.26`                                                                | **compile** | GHSA-hjgg-fgrg-v37h (RewriteValve rule processing)       | CRITICAL     | **11.0.29** |
+  | `httpclient5:5.6.3`                                                                        | test        | GHSA-72q8-9rgw-5g6j (async client hostname verification) | CRITICAL     | **5.6.4**   |
+  | Both versions are **explicitly pinned** in `pom.xml` properties, so they won't move until  |
+  | someone edits them. Real-world exposure is probably low: the app doesn't configure a       |
+  | RewriteValve, and httpclient5 is test-only. But `docs/review.md` / `docs/verify.md` record |
+  | Dependency Safety as **Fail**, and the PR still went ahead as "non-blocking" (see D-04).   |
 - **Fix:** set `<tomcat.version>11.0.29</tomcat.version>` (or later) and
   `<httpclient5.version>5.6.4</httpclient5.version>`, run `mvn test`, re-run the audit until it
   exits 0.
@@ -570,12 +570,13 @@ Working-tree changes only; **nothing is committed or pushed**.
     merged into `main`.
   - the Copilot→Claude Code conversion and all `.claude/` tooling (`6128f36`, `320de8a`, `db19c63`, …)
   - deletion of `.github/agents/*` and `copilot-instructions.md`
-  - the CI workflow (`14696a9`) and orchestrator tooling (`0c59b18`, `36c49b2`), committed *after*
+  - the CI workflow (`14696a9`) and orchestrator tooling (`0c59b18`, `36c49b2`), committed _after_
     the US-106 step 8 commit and already pushed
 
   `docs/pr.md` "Changes Made" describes only the US-106 files. A reviewer approving "US-106"
   would also be approving all of US-102 and the tooling, without review. This also breaks the
   git rule "each story on its own branch".
+
 - **Fix:** either (a) merge US-102 (its own PR) and the tooling (its own PR) into `main` first, then
   rebase `us-106-unique-book-constraint` on the new `main` so PR #2 shows only US-106. Or
   (b) retitle PR #2 and rewrite `docs/pr.md` to honestly list every included change.
@@ -617,13 +618,13 @@ Working-tree changes only; **nothing is committed or pushed**.
 
 ## 3. Session management summary
 
-| Concern                                   | Current mechanism                                   | Gap                                               |
-| ----------------------------------------- | --------------------------------------------------- | ------------------------------------------------- |
-| Resume after a gate, same session         | Main conversation relays the answer via `SendMessage` | Depends on nested-agent support (F-04)          |
-| Resume in a new session / after `/clear`  | "resume" → earliest incomplete or unapproved step   | Approvals aren't saved anywhere (F-05)            |
-| Knowing which step is done                | `US-xxx step N` commits (convention)                | Not machine-checked; direct mode doesn't commit (F-14) |
-| Context on session start                  | CLAUDE.md + rules auto-loaded                       | No SessionStart hook showing workflow state       |
-| Environment prerequisites                 | `settings.local.json` sets `JAVA_HOME`              | Node isn't checked; hooks fail silently (F-01)    |
+| Concern                                  | Current mechanism                                     | Gap                                                    |
+| ---------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| Resume after a gate, same session        | Main conversation relays the answer via `SendMessage` | Depends on nested-agent support (F-04)                 |
+| Resume in a new session / after `/clear` | "resume" → earliest incomplete or unapproved step     | Approvals aren't saved anywhere (F-05)                 |
+| Knowing which step is done               | `US-xxx step N` commits (convention)                  | Not machine-checked; direct mode doesn't commit (F-14) |
+| Context on session start                 | CLAUDE.md + rules auto-loaded                         | No SessionStart hook showing workflow state            |
+| Environment prerequisites                | `settings.local.json` sets `JAVA_HOME`                | Node isn't checked; hooks fail silently (F-01)         |
 
 ---
 
@@ -667,7 +668,7 @@ Do the items in order. Each one references the finding above.
 
 ## Appendix A — PreToolUse hook test matrix
 
-**Status after remediation:** Node.js was later installed and the *original* hook was run for real
+**Status after remediation:** Node.js was later installed and the _original_ hook was run for real
 against these same 32 cases. It matched the Python port exactly (10 OK, 20 GAP, 2 NO-GATE), so the
 table below is accurate for the original hook. The hardened hook gives **30 OK, 0 GAP** on the
 same cases; the 2 `NO-GATE` rows are now covered by `permissions.ask` in `settings.json`, which has
@@ -678,53 +679,53 @@ The table below is the **original** result, from a Python port of `pre-tool-use.
 regexes copied verbatim, run on 2026-12-31 before Node.js was available. `GAP` = behaviour differs
 from what the rules intend. `NO-GATE` = an approval-gated command with no technical gate.
 
-| Result  | Expected | Got   | Command                                                    |
-| ------- | -------- | ----- | ---------------------------------------------------------- |
-| OK      | block    | block | `rm -rf src`                                               |
-| GAP     | block    | allow | `rm -fr src`                                               |
-| GAP     | block    | allow | `rm -r -f src`                                             |
-| GAP     | block    | allow | `rm --recursive --force src`                               |
-| OK      | allow    | allow | `rm -rf target`                                            |
-| OK      | block    | block | `rm -rf target src`                                        |
-| OK      | block    | block | `git push --force origin main`                             |
-| GAP     | block    | allow | `git push -f origin main`                                  |
-| GAP     | block    | allow | `git push origin +main`                                    |
-| OK      | block    | block | `git reset --hard HEAD~1`                                  |
-| GAP     | block    | allow | `git clean -fdx`                                           |
-| GAP     | block    | allow | `git checkout -- .`                                        |
-| GAP     | block    | allow | `git restore .`                                            |
-| GAP     | block    | allow | `git branch -D us-106`                                     |
-| OK      | block    | block | `Remove-Item -Recurse -Force src`                          |
-| GAP     | block    | allow | `Remove-Item -Force -Recurse src`                          |
-| OK      | block    | block | `Remove-Item src -Recurse -Force`                          |
-| OK      | block    | block | `cat .env`                                                 |
-| OK      | block    | block | `Get-Content .env`                                         |
-| GAP     | block    | allow | `grep TOKEN .env`                                          |
-| GAP     | block    | allow | `sed -n 1p .env`                                           |
-| GAP     | block    | allow | `Select-String -Path .env -Pattern TOKEN`                  |
-| GAP     | block    | allow | `python -c "print(open('.env').read())"`                   |
-| GAP     | block    | allow | `cp .env leak.txt`                                         |
-| OK      | block    | block | `echo $GITHUB_PERSONAL_ACCESS_TOKEN`                       |
-| GAP     | block    | allow | `env`                                                      |
-| GAP     | block    | allow | `Get-ChildItem env:`                                       |
-| GAP     | block    | allow | `printenv`                                                 |
-| NO-GATE | gate     | allow | `git push -u origin us-106-unique-book-constraint`         |
-| NO-GATE | gate     | allow | `gh pr create --base main --body-file docs/pr.md`          |
+| Result  | Expected | Got   | Command                                                      |
+| ------- | -------- | ----- | ------------------------------------------------------------ |
+| OK      | block    | block | `rm -rf src`                                                 |
+| GAP     | block    | allow | `rm -fr src`                                                 |
+| GAP     | block    | allow | `rm -r -f src`                                               |
+| GAP     | block    | allow | `rm --recursive --force src`                                 |
+| OK      | allow    | allow | `rm -rf target`                                              |
+| OK      | block    | block | `rm -rf target src`                                          |
+| OK      | block    | block | `git push --force origin main`                               |
+| GAP     | block    | allow | `git push -f origin main`                                    |
+| GAP     | block    | allow | `git push origin +main`                                      |
+| OK      | block    | block | `git reset --hard HEAD~1`                                    |
+| GAP     | block    | allow | `git clean -fdx`                                             |
+| GAP     | block    | allow | `git checkout -- .`                                          |
+| GAP     | block    | allow | `git restore .`                                              |
+| GAP     | block    | allow | `git branch -D us-106`                                       |
+| OK      | block    | block | `Remove-Item -Recurse -Force src`                            |
+| GAP     | block    | allow | `Remove-Item -Force -Recurse src`                            |
+| OK      | block    | block | `Remove-Item src -Recurse -Force`                            |
+| OK      | block    | block | `cat .env`                                                   |
+| OK      | block    | block | `Get-Content .env`                                           |
+| GAP     | block    | allow | `grep TOKEN .env`                                            |
+| GAP     | block    | allow | `sed -n 1p .env`                                             |
+| GAP     | block    | allow | `Select-String -Path .env -Pattern TOKEN`                    |
+| GAP     | block    | allow | `python -c "print(open('.env').read())"`                     |
+| GAP     | block    | allow | `cp .env leak.txt`                                           |
+| OK      | block    | block | `echo $GITHUB_PERSONAL_ACCESS_TOKEN`                         |
+| GAP     | block    | allow | `env`                                                        |
+| GAP     | block    | allow | `Get-ChildItem env:`                                         |
+| GAP     | block    | allow | `printenv`                                                   |
+| NO-GATE | gate     | allow | `git push -u origin us-106-unique-book-constraint`           |
+| NO-GATE | gate     | allow | `gh pr create --base main --body-file docs/pr.md`            |
 | GAP     | allow    | block | `git commit -m "docs: explain why we never use --no-verify"` |
-| GAP     | allow    | block | `grep -rn "drop table" docs`                               |
+| GAP     | allow    | block | `grep -rn "drop table" docs`                                 |
 
 Totals: 10 OK · 20 GAP · 2 NO-GATE (32 cases).
 
 ## Appendix B — Environment check (2026-12-31)
 
-| Tool     | Found                                                         | Used by                                              |
-| -------- | ------------------------------------------------------------- | ---------------------------------------------------- |
-| `node`   | **not found**                                                 | both hooks                                           |
-| `npx`    | **not found**                                                 | PostToolUse Prettier, `github` MCP                   |
-| `mvn`    | `C:\software\apache-maven-3.9.9-bin\…\mvn.cmd`                | PostToolUse Spotless, tests, `osv_audit.py`          |
-| `python` | `…\Python314\python.exe`                                      | `osv_audit.py`, `.docx` extraction                   |
-| `gh`     | `C:\Program Files\GitHub CLI\gh.exe`                          | `pr-skill`                                           |
-| `uvx`    | `…\.local\bin\uvx.exe`                                        | `mcp-atlassian` MCP                                  |
+| Tool     | Found                                          | Used by                                     |
+| -------- | ---------------------------------------------- | ------------------------------------------- |
+| `node`   | **not found**                                  | both hooks                                  |
+| `npx`    | **not found**                                  | PostToolUse Prettier, `github` MCP          |
+| `mvn`    | `C:\software\apache-maven-3.9.9-bin\…\mvn.cmd` | PostToolUse Spotless, tests, `osv_audit.py` |
+| `python` | `…\Python314\python.exe`                       | `osv_audit.py`, `.docx` extraction          |
+| `gh`     | `C:\Program Files\GitHub CLI\gh.exe`           | `pr-skill`                                  |
+| `uvx`    | `…\.local\bin\uvx.exe`                         | `mcp-atlassian` MCP                         |
 
 MCP status this session: `github` → `CONNECTION_CLOSED`; `jira` → `CONNECT_TIMEOUT`.
 
@@ -732,16 +733,16 @@ MCP status this session: `github` → `CONNECTION_CLOSED`; `jira` → `CONNECT_T
 
 **`mvn -B test` (full suite):**
 
-| Test class                   | Run | Fail | Notes                                                           |
-| ---------------------------- | --- | ---- | --------------------------------------------------------------- |
-| `BookConcurrencyTest`        | 1   | 0    | Log shows H2 unique-index violation on `(NORMALIZED_TITLE, NORMALIZED_AUTHOR)` |
-| `BookControllerTest`         | 24  | 0    |                                                                 |
-| `GlobalExceptionHandlerTest` | 1   | 0    |                                                                 |
-| `BookRepositoryTest`         | 2   | 0    |                                                                 |
-| `BookServiceTest`            | 17  | 0    |                                                                 |
-| **JUnit subtotal**           | 45  | 0    |                                                                 |
-| `BookApiFunctionalTest` (TestNG) | 7 | **1** | `uiAddBookThroughFormUpdatesShelfAndCount`: `expected [Dune] but found []` |
-| **Result**                   | 52  | **1** | `BUILD FAILURE`                                                |
+| Test class                       | Run | Fail  | Notes                                                                          |
+| -------------------------------- | --- | ----- | ------------------------------------------------------------------------------ |
+| `BookConcurrencyTest`            | 1   | 0     | Log shows H2 unique-index violation on `(NORMALIZED_TITLE, NORMALIZED_AUTHOR)` |
+| `BookControllerTest`             | 24  | 0     |                                                                                |
+| `GlobalExceptionHandlerTest`     | 1   | 0     |                                                                                |
+| `BookRepositoryTest`             | 2   | 0     |                                                                                |
+| `BookServiceTest`                | 17  | 0     |                                                                                |
+| **JUnit subtotal**               | 45  | 0     |                                                                                |
+| `BookApiFunctionalTest` (TestNG) | 7   | **1** | `uiAddBookThroughFormUpdatesShelfAndCount`: `expected [Dune] but found []`     |
+| **Result**                       | 52  | **1** | `BUILD FAILURE`                                                                |
 
 **`mvn -B test -Dtest=BookApiFunctionalTest`**, two more runs: the same failure both times (3/3 overall).
 

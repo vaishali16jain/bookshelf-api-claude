@@ -57,7 +57,7 @@ mvn test -Dtest=BookApiFunctionalTest
   `JIRA_URL`, `JIRA_USERNAME`, `JIRA_API_TOKEN`, `CONFLUENCE_URL`,
   `CONFLUENCE_USERNAME`, `CONFLUENCE_API_TOKEN`, and `GITHUB_PERSONAL_ACCESS_TOKEN` in your
   environment before starting Claude Code
-- Node.js is required: both hooks run on `node` (`node --test .claude/hooks/` runs their tests)
+- Node.js is required: both hooks run on `node` (`node --test ".claude/hooks/*.test.js"` runs their tests)
 
 ## Next steps
 

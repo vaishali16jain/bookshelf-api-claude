@@ -1,4 +1,5 @@
-// Unit tests for the PreToolUse safety gate. Run with: node --test .claude/hooks/
+// Unit tests for the PreToolUse safety gate. Run with: node --test ".claude/hooks/*.test.js"
+// (a bare directory argument works on some Node versions only; use the glob.)
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
@@ -13,7 +14,7 @@ const mustBlock = [
   "rm -r src",
   "rm --recursive --force src",
   "rm -rf target src",
-  "bash -c \"rm -rf src\"",
+  'bash -c "rm -rf src"',
   "Remove-Item -Recurse -Force src",
   "Remove-Item -Force -Recurse src",
   "Remove-Item src -Recurse -Force",
@@ -72,9 +73,9 @@ const mustAllow = [
   "git diff origin/main...HEAD",
   "git add docs/pr.md CHANGELOG.md",
   "git add .gitignore",
-  "git commit -m \"US-106 step 8: PR description and changelog\"",
-  "git commit -m \"docs: explain why we never use --no-verify\"",
-  "git commit -m \"ignore .env files\"",
+  'git commit -m "US-106 step 8: PR description and changelog"',
+  'git commit -m "docs: explain why we never use --no-verify"',
+  'git commit -m "ignore .env files"',
   "git push -u origin us-106-unique-book-constraint",
   "git restore --staged docs/pr.md",
   "git checkout us-106-unique-book-constraint",
@@ -82,13 +83,13 @@ const mustAllow = [
   "git branch -d merged-branch",
   "git stash",
   "git stash pop",
-  "grep -rn \"drop table\" docs",
-  "grep -rn \"rm -rf\" .claude",
+  'grep -rn "drop table" docs',
+  'grep -rn "rm -rf" .claude',
   "cat .env.example",
   "cat README.md",
   "gh pr view 2",
   "python .claude/skills/code-review-skill/scripts/osv_audit.py",
-  "node --test .claude/hooks/",
+  'node --test ".claude/hooks/*.test.js"',
   "env FOO=bar mvn test",
   "echo hello",
   "ls src/main",
@@ -108,18 +109,32 @@ for (const command of mustAllow) {
 }
 
 test("CLI: exits 2 and writes BLOCKED to stderr for a blocked tool call", () => {
-  const result = spawnSync(process.execPath, [path.join(__dirname, "pre-tool-use.js")], {
-    input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "git reset --hard" } }),
-    encoding: "utf8",
-  });
+  const result = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "pre-tool-use.js")],
+    {
+      input: JSON.stringify({
+        tool_name: "Bash",
+        tool_input: { command: "git reset --hard" },
+      }),
+      encoding: "utf8",
+    },
+  );
   assert.equal(result.status, 2);
   assert.match(result.stderr, /^BLOCKED:/);
 });
 
 test("CLI: exits 0 for an allowed tool call", () => {
-  const result = spawnSync(process.execPath, [path.join(__dirname, "pre-tool-use.js")], {
-    input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "mvn -B test" } }),
-    encoding: "utf8",
-  });
+  const result = spawnSync(
+    process.execPath,
+    [path.join(__dirname, "pre-tool-use.js")],
+    {
+      input: JSON.stringify({
+        tool_name: "Bash",
+        tool_input: { command: "mvn -B test" },
+      }),
+      encoding: "utf8",
+    },
+  );
   assert.equal(result.status, 0);
 });
