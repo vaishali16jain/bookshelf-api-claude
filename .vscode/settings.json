@@ -1,3 +1,14 @@
 {
-  "java.jdt.ls.java.home": "C:\\Program Files\\Java\\jdk-21"
+  "java.jdt.ls.java.home": "C:\\Program Files\\Java\\jdk-21",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-17",
+      "path": "C:\\Users\\vaishali_jain1\\.jdks\\openjdk-17.0.2",
+      "default": true
+    }
+  ],
+  "terminal.integrated.env.windows": {
+    "JAVA_HOME": "C:\\Users\\vaishali_jain1\\.jdks\\openjdk-17.0.2",
+    "PATH": "C:\\Users\\vaishali_jain1\\.jdks\\openjdk-17.0.2\\bin;${env:PATH}"
+  }
 }

@@ -1,0 +1,9 @@
+---
+description: Run Step 4 (Implementation Planning) directly via the planner-agent, bypassing the orchestrator.
+---
+
+Use the planner-agent for the following story: $ARGUMENTS
+
+Turn the approved architecture and design-review notes into an ordered task breakdown in
+`docs/impl-plan.md`. Per `.claude/rules/approval-gates.md`, this step ends with a human
+approval gate — stop and ask for explicit sign-off on the plan before implementation starts.
