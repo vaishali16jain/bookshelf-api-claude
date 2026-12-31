@@ -39,9 +39,9 @@ mvn test -Dtest=BookApiFunctionalTest
 
 ## What's already here
 
-- `src/` — the prototype implementation of US-101 (intentionally minimal,
-  with a known validation gap left in on purpose — see `docs/design-review.md`)
-- `docs/requirements.md` — US-101 written up as your baseline story
+- `src/` — the Spring Boot implementation (US-101 add/view, US-102 filter/update/delete with
+  validation, US-106 database-level uniqueness)
+- `docs/requirements.md` — the approved user stories (US-101, US-102, US-106)
 - `docs/` — SDLC artifacts produced by each step (architecture, design
   review, implementation plan, implementation, review, verify, PR)
 - `CLAUDE.md` — project rules loaded into every Claude Code session
@@ -53,9 +53,11 @@ mvn test -Dtest=BookApiFunctionalTest
 - `.claude/hooks/` + `.claude/settings.json` — a PreToolUse safety gate
   (blocks destructive commands and secret leakage) and a PostToolUse
   formatter (Spotless for Java, Prettier for web/docs files)
-- `.mcp.json` — Jira (`mcp-atlassian`) and GitHub MCP servers; set
-  `JIRA_URL`, `JIRA_USERNAME`, `JIRA_API_TOKEN`, and
-  `GITHUB_PERSONAL_ACCESS_TOKEN` in your environment before starting Claude Code
+- `.mcp.json` — Jira/Confluence (`mcp-atlassian`) and GitHub MCP servers; set
+  `JIRA_URL`, `JIRA_USERNAME`, `JIRA_API_TOKEN`, `CONFLUENCE_URL`,
+  `CONFLUENCE_USERNAME`, `CONFLUENCE_API_TOKEN`, and `GITHUB_PERSONAL_ACCESS_TOKEN` in your
+  environment before starting Claude Code
+- Node.js is required: both hooks run on `node` (`node --test .claude/hooks/` runs their tests)
 
 ## Next steps
 

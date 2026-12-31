@@ -10,7 +10,15 @@ capstone exercise. Applies to every Claude Code session here.
 - Integration tests only: `mvn test -Dtest=BookControllerTest`
 - Functional/UI tests only: `mvn test -Dtest=BookApiFunctionalTest` (opens a visible Chrome)
 - Format Java: `mvn com.diffplug.spotless:spotless-maven-plugin:apply`
-  (runs automatically through the PostToolUse hook after each edit)
+  (runs automatically through the PostToolUse hook after each edit; the hook also runs a pinned
+  Prettier on `.js/.html/.css/.md/.json`)
+- Dependency audit (OSV): `python .claude/skills/code-review-skill/scripts/osv_audit.py`
+  (exit 0 = clean, 1 = vulnerable, 2 = audit could not run)
+- Hook tests: `node --test .claude/hooks/`
+- Prerequisites: JDK 17, Maven, **Node.js** (both hooks run on `node`; without it they do not run),
+  Python 3 (audit script, `.docx` extraction), `gh` CLI, `uvx` (MCP server).
+- CI: `.github/workflows/build-and-test.yml` (Spotless check + `mvn test` under Xvfb) and
+  `claude-tooling.yml` (hook tests, audit script syntax).
 
 ## General rules
 
@@ -73,5 +81,9 @@ Bypassing the orchestrator this way does not bypass the approval gates above.
   - PreToolUse (`pre-tool-use.js`) blocks destructive shell commands and secret leakage
     (see [`git.md`](.claude/rules/git.md) for the exact destructive-operation limits).
   - PostToolUse (`post-tool-use.js`) formats edited files.
-- `.mcp.json` defines the `mcp-atlassian` (Jira) and `github` MCP servers — see
-  [`secrets.md`](.claude/rules/secrets.md) for how their credentials are handled.
+- `.claude/settings.json` also sets permissions: `git push` and `gh pr create` always ask the
+  human, `gh pr merge` and `.env` reads are denied.
+- `.mcp.json` defines `mcp-atlassian` (Jira and Confluence), `github`, and a `jira` HTTP entry —
+  see [`secrets.md`](.claude/rules/secrets.md) for how their credentials are handled.
+  `requirements-agent` reads stories through the claude.ai Atlassian (Rovo) connector first and
+  falls back to `mcp-atlassian`.
