@@ -1,5 +1,6 @@
 ---
 description: Run Step 1 (Requirements) directly via the requirements-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx | Jira key | .docx path | inline text>"
 ---
 
 Use the requirements-agent for the following story: $ARGUMENTS

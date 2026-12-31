@@ -1,5 +1,6 @@
 ---
 description: Run Step 7 (Verify) directly via the verify-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx>"
 ---
 
 Use the verify-agent for the following story: $ARGUMENTS

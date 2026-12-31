@@ -45,7 +45,7 @@ class BookConstraintRejectionTest {
     bookRepository.saveAndFlush(new Book("Dune", "Frank Herbert"));
     doReturn(false)
         .when(bookRepository)
-        .existsByTitleIgnoreCaseAndAuthorIgnoreCase(anyString(), anyString());
+        .existsByNormalizedTitleAndNormalizedAuthor(anyString(), anyString());
 
     mockMvc
         .perform(

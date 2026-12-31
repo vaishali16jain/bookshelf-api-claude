@@ -32,6 +32,7 @@ h2 { margin-bottom: 24px; font-size: 2rem; line-height: 1; font-weight: 400; }
 .intro { margin-bottom: 0; color: var(--muted); font-size: 1.08rem; }
 .api-mark { display: inline-flex; align-items: center; gap: 9px; padding-bottom: 7px; color: var(--teal-dark); font: 700 0.8rem "Trebuchet MS", sans-serif; }
 .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #42a56f; box-shadow: 0 0 0 5px rgba(66, 165, 111, 0.14); }
+.status-dot.offline { background: #c0453a; box-shadow: 0 0 0 5px rgba(192, 69, 58, 0.14); }
 .workspace { display: grid; grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.55fr); gap: 24px; }
 .add-panel, .shelf-panel { background: rgba(255, 253, 248, 0.82); border: 1px solid rgba(215, 222, 216, 0.9); box-shadow: var(--shadow); }
 .add-panel { padding: 32px; align-self: start; border-top: 5px solid var(--coral); }

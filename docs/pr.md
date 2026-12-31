@@ -4,25 +4,6 @@ _Jira reference: [SCRUM-6](https://epam-testing.atlassian.net/browse/SCRUM-6)_
 _Branch: `us-106-unique-book-constraint` → `main`_
 _Existing PR: [#2](https://github.com/vaishali16jain/bookshelf-api-claude/pull/2) (OPEN) — this document updates that PR's description for the 2026-12-30 rerun pass below._
 
-## 2026-12-30 rerun note
-
-Per an explicit human request, the full SDLC workflow (Steps 1-8) was rerun
-for this same story on this same branch. Steps 1-7 were independently
-rerun and each appended a dated 2026-12-30 entry to its own document
-(`docs/requirements.md`, `docs/architecture.md`, `docs/design-review.md`,
-`docs/impl-plan.md`, `docs/implementation.md`, `docs/review.md`,
-`docs/verify.md`) confirming, with fresh independent test executions and
-source re-reads rather than trusting prior narratives, that nothing has
-drifted: no production code, test code, or `pom.xml` changed; the same 52
-tests (45 JUnit 5 + 7 TestNG) pass with 0 failures/errors/skipped; and the
-same pre-existing, non-blocking dependency finding
-(`tomcat-embed-core`/`httpclient5` OSV matches, unrelated to this story) is
-reconfirmed. The **Summary**, **Changes Made**, **Test Evidence**, **Known
-Limitations**, and **Reviewer Checklist** sections below are otherwise
-unchanged from the original 2026-12-28 PR content, since no new change
-warrants rewriting them. See `docs/verify.md` § "2026-12-30 - SCRUM-6 /
-US-106 (rerun)" and `docs/review.md` § "2026-12-30 - SCRUM-6 / US-106
-(rerun)" for the full rerun detail.
 
 ## Summary
 
@@ -233,3 +214,34 @@ Please confirm each item against `docs/requirements.md` § US-106
       HEAD before merging.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+## 2026-12-30 rerun note
+
+Per an explicit human request, the full SDLC workflow (Steps 1-8) was rerun
+for this same story on this same branch. Steps 1-7 were independently
+rerun and each appended a dated 2026-12-30 entry to its own document
+(`docs/requirements.md`, `docs/architecture.md`, `docs/design-review.md`,
+`docs/impl-plan.md`, `docs/implementation.md`, `docs/review.md`,
+`docs/verify.md`) confirming, with fresh independent test executions and
+source re-reads rather than trusting prior narratives, that nothing has
+drifted: no production code, test code, or `pom.xml` changed; the same 52
+tests (45 JUnit 5 + 7 TestNG) pass with 0 failures/errors/skipped; and the
+same pre-existing, non-blocking dependency finding
+(`tomcat-embed-core`/`httpclient5` OSV matches, unrelated to this story) is
+reconfirmed. The **Summary**, **Changes Made**, **Test Evidence**, **Known
+Limitations**, and **Reviewer Checklist** sections below are otherwise
+unchanged from the original 2026-12-28 PR content, since no new change
+warrants rewriting them. See `docs/verify.md` § "2026-12-30 - SCRUM-6 /
+US-106 (rerun)" and `docs/review.md` § "2026-12-30 - SCRUM-6 / US-106
+(rerun)" for the full rerun detail.
+
+## 2026-12-31 correction
+
+- The "52 tests, 0 failures" figures above were true for CI (Linux + Xvfb) only. On a Windows
+  desktop the UI test failed 3 of 3 runs because Chrome does not run CSS animations in a hidden
+  page; the test now disables animations. Current local result: 53 JUnit + 7 TestNG = 60 tests,
+  0 failures (after US-106.1 and `BookConstraintRejectionTest`).
+- `BookConcurrencyTest` does **not** force both requests past the pre-check (the barrier is before
+  `perform`). The deterministic DB-constraint evidence is `BookConstraintRejectionTest`.
+- The Dependency Safety finding is fixed (`tomcat.version` 11.0.29, `httpclient5.version` 5.6.4;
+  `osv_audit.py` exits 0).

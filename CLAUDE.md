@@ -36,9 +36,9 @@ Detailed, enforceable rules live in `.claude/rules/` so this file stays short:
 ## Agentic SDLC: subagents and skills
 
 Run the full workflow by asking Claude to use the orchestrator-agent, e.g. "use the
-orchestrator-agent for US-107" or "resume the orchestrator-agent". It runs in the main
-conversation's orchestrator-agent invocation, which delegates each step to a subagent in
-`.claude/agents/` and hands back to the main conversation for every human approval or
+orchestrator-agent for US-107" or "resume the orchestrator-agent". The orchestrator-agent is
+itself a subagent (nested spawning and `SendMessage` resume were smoke-tested on 2026-12-31). It
+delegates each step to a subagent in `.claude/agents/` and hands back to the main conversation for every human approval or
 question. Each subagent preloads its role skill from `.claude/skills/`:
 
 | Step                       | Subagent (`.claude/agents/`) | Skill (`.claude/skills/`) | Output                                |
@@ -84,7 +84,7 @@ Bypassing the orchestrator this way does not bypass the approval gates above.
   - PostToolUse (`post-tool-use.js`) formats edited files.
 - `.claude/settings.json` also sets permissions: `git push` and `gh pr create` always ask the
   human, `gh pr merge` and `.env` reads are denied.
-- `.mcp.json` defines `mcp-atlassian` (Jira and Confluence), `github`, and a `jira` HTTP entry —
-  see [`secrets.md`](.claude/rules/secrets.md) for how their credentials are handled.
+- `.mcp.json` defines only `mcp-atlassian` (Jira and Confluence, pinned version). GitHub work
+  uses the `gh` CLI. See [`secrets.md`](.claude/rules/secrets.md) for how their credentials are handled.
   `requirements-agent` reads stories through the claude.ai Atlassian (Rovo) connector first and
   falls back to `mcp-atlassian`.

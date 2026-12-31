@@ -58,6 +58,28 @@ Working-tree changes only; **nothing is committed or pushed**.
 | **Needs a decision** | F-04, F-05, F-07, F-10                              | Orchestrator nesting smoke test, approval-record design, removing the `jira` / `github` MCP entries                                                                                                                                                                                                                                                                                 |
 | Not started          | A-07..A-10, D-04, D-06 (rerun-note placement), F-18 | Low-priority code/UI/test-infra items need requirement decisions or are cosmetic; F-18 (the `git.md` edit) is now committed                                                                                                                                                                                                                                                         |
 
+### Update 2026-12-31 (after PR #3 and PR #4)
+
+PR #2 and #3 are merged; PR #4 holds the rest (working-tree changes after it are uncommitted).
+The per-row table above is the earlier snapshot. Current state of every item:
+
+| Item | Status |
+| ---- | ------ |
+| F-04, F-05, F-07, F-10, F-11 | **Fixed in PR #4**: nested orchestrator smoke-tested, `docs/approvals.md` added, `jira`/`github` MCP entries removed, `mcp-atlassian` pinned |
+| A-03, A-04, A-08 (trim), D-05 | **Fixed in PR #4** (US-106.1): PUT duplicates allowed by decision, trimming, startup backfill, named constraint matched in the handler |
+| D-03 | **Resolved**: PRs #2 and #3 merged |
+| A-07 | **Fixed**: pre-check now queries the normalized columns via `Book.normalize()`, the same function that fills them |
+| A-09 | **Fixed**: API status reflects `/books` success/failure, API error message shown, `textContent` instead of `innerHTML` |
+| A-10 | **Partly fixed**: unique in-memory DB name per context, wildcard import removed, `.vscode/` untracked and ignored. **Not changed**: visible Chrome (deliberate, commit `925f55b`, documented in CLAUDE.md) and `webdrivermanager` |
+| D-01 / D-02 | **Fixed** by dated correction sections in `docs/pr.md`, `docs/verify.md`, `docs/review.md` (history left as written); skills now require citing the code line for each design decision and the environment for each test count |
+| D-06 | **Fixed**: `docs/pr.md` rerun note moved to the end, stale `trace.db` deleted, README already current, one-line rule for no-change reruns added to the review/verify skills |
+| F-21 | **Fixed** except per-agent `model:` (a cost vs quality choice, left unset): `argument-hint` on all commands, design-review output table |
+| A-08 (DTO, transactions) | **Open by decision**: recorded limitations, not changed |
+| F-02 | **Still unverified live**: `ask`/`deny` permission rules |
+| Live `./data` DB | **Still unchecked**: legacy-row count and constraint state |
+
+Local `mvn test` after these changes: 53 JUnit + 7 TestNG = 60, 0 failures, `BUILD SUCCESS`.
+
 ---
 
 ## 1. Scorecard

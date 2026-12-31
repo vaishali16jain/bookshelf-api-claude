@@ -19,9 +19,7 @@ that subagent to finish, evaluate its result, and only then continue to the next
 perform a specialist subagent's work yourself.
 
 You are a subagent yourself and cannot ask the user questions directly. Follow the Hand-back
-contract below: when you or a step subagent needs clarification or approval, stop and end your
-report with an `## Awaiting human` section. Your caller relays that to the user and sends the
-answer back via SendMessage; resume with full context rather than restarting the workflow.
+contract below for every clarification or approval.
 
 ## Agent Sequence
 
@@ -40,7 +38,9 @@ answer back via SendMessage; resume with full context rather than restarting the
    name, the base branch for the PR (default `main`), and the story source (Jira key,
    Confluence page, `.docx` path, or inline text, unchanged) to each subagent.
 2. For a new workflow, begin with Step 1. For a resume request, begin with the earliest
-   incomplete or unapproved step; never infer completion from a file's existence alone.
+   incomplete or unapproved step. A step is complete only when its `US-xxx step N` commit
+   exists (`git log`) and, for a gated step, a row for that story and gate exists in
+   `docs/approvals.md`; never infer completion from a file's existence alone.
 3. Invoke one subagent at a time with the Agent tool (`run_in_background: false`), passing the
    story ID, the prior-step outcome, and any human answers or approvals for its step. When a
    subagent returns `## Awaiting human`, relay it per the Hand-back section and resume the
@@ -48,7 +48,9 @@ answer back via SendMessage; resume with full context rather than restarting the
 4. Require explicit human approval before Step 2 (requirements), before Step 5
    (implementation plan), and before pushing and opening the PR in Step 8 (see
    `.claude/rules/approval-gates.md`).
-5. After each step completes (and its approval gate, if any), commit that step's artifacts
+5. When the human approves a gate (or waives a `fail`), append one row to `docs/approvals.md`
+   (`echo '| US-xxx | <gate> | approved | <date> | "<verbatim quote>" |' >> docs/approvals.md`).
+   Then, after each step completes, commit that step's artifacts and any new approval row
    with `git add <files> && git commit -m "US-xxx step N: <step name>"`. `pr-agent` commits
    its own Step 8 output. Do not push except through `pr-agent` after approval.
 6. On `Status: blocked` or `Status: failed`, stop and report; do not skip ahead. A
@@ -61,7 +63,7 @@ answer back via SendMessage; resume with full context rather than restarting the
 
 - Do not edit production code, tests, SDLC documents, or changelog content directly. All such
   work belongs to the relevant specialist subagent. Your own shell use is limited to `git`
-  status, add, commit, and log commands.
+  status, add, commit, and log commands, plus appending approval rows to `docs/approvals.md`.
 - Pass outputs through repository artifacts; do not reconstruct artifact content from memory.
 - If a later step exposes a defect that requires an earlier role, stop and tell the user which
   step must be rerun. Resume from that step only after the user approves the rework.

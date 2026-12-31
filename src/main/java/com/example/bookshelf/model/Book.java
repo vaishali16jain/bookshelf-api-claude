@@ -13,8 +13,13 @@ import java.util.Locale;
 
 @Entity
 @Table(
-    uniqueConstraints = @UniqueConstraint(columnNames = {"normalized_title", "normalized_author"}))
+    uniqueConstraints =
+        @UniqueConstraint(
+            name = Book.UNIQUE_CONSTRAINT_NAME,
+            columnNames = {"normalized_title", "normalized_author"}))
 public class Book {
+  public static final String UNIQUE_CONSTRAINT_NAME = "uk_book_normalized_title_author";
+
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
@@ -51,10 +56,23 @@ public class Book {
     this.author = author;
   }
 
+  public boolean needsNormalization() {
+    return normalizedTitle == null || normalizedAuthor == null;
+  }
+
+  public void backfillNormalized() {
+    normalize();
+  }
+
   @PrePersist
   @PreUpdate
   private void normalize() {
-    normalizedTitle = title == null ? null : title.toLowerCase(Locale.ROOT);
-    normalizedAuthor = author == null ? null : author.toLowerCase(Locale.ROOT);
+    normalizedTitle = normalize(title);
+    normalizedAuthor = normalize(author);
+  }
+
+  // Single normalization shared by the DB constraint columns and the service pre-check.
+  public static String normalize(String value) {
+    return value == null ? null : value.toLowerCase(Locale.ROOT);
   }
 }

@@ -1,5 +1,6 @@
 ---
 description: Run the full Agentic SDLC workflow for a user story via the orchestrator-agent.
+argument-hint: "<US-xxx | Jira key | .docx path | \"resume\">"
 ---
 
 Use the orchestrator-agent for the following story: $ARGUMENTS

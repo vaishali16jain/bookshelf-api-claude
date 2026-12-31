@@ -3,9 +3,7 @@
     "mcp-atlassian": {
       "type": "stdio",
       "command": "uvx",
-      "args": [
-        "mcp-atlassian"
-      ],
+      "args": ["mcp-atlassian==0.25.2"],
       "env": {
         "JIRA_URL": "${JIRA_URL}",
         "JIRA_USERNAME": "${JIRA_USERNAME}",
@@ -14,21 +12,6 @@
         "CONFLUENCE_USERNAME": "${CONFLUENCE_USERNAME}",
         "CONFLUENCE_API_TOKEN": "${CONFLUENCE_API_TOKEN}"
       }
-    },
-    "github": {
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-github"
-      ],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
-      }
-    },
-    "jira": {
-      "type": "http",
-      "url": "https://epam-testing.atlassian.net/jira"
     }
   }
 }

@@ -53,10 +53,10 @@ mvn test -Dtest=BookApiFunctionalTest
 - `.claude/hooks/` + `.claude/settings.json` — a PreToolUse safety gate
   (blocks destructive commands and secret leakage) and a PostToolUse
   formatter (Spotless for Java, Prettier for web/docs files)
-- `.mcp.json` — Jira/Confluence (`mcp-atlassian`) and GitHub MCP servers; set
+- `.mcp.json` — Jira/Confluence (`mcp-atlassian`, pinned version); set
   `JIRA_URL`, `JIRA_USERNAME`, `JIRA_API_TOKEN`, `CONFLUENCE_URL`,
-  `CONFLUENCE_USERNAME`, `CONFLUENCE_API_TOKEN`, and `GITHUB_PERSONAL_ACCESS_TOKEN` in your
-  environment before starting Claude Code
+  `CONFLUENCE_USERNAME`, and `CONFLUENCE_API_TOKEN` in your environment before starting
+  Claude Code. GitHub access uses the `gh` CLI, not an MCP server.
 - Node.js is required: both hooks run on `node` (`node --test ".claude/hooks/*.test.js"` runs their tests)
 
 ## Next steps

@@ -6,7 +6,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface BookRepository extends JpaRepository<Book, String> {
 
-  boolean existsByTitleIgnoreCaseAndAuthorIgnoreCase(String title, String author);
+  List<Book> findByNormalizedTitleIsNullOrNormalizedAuthorIsNull();
+
+  boolean existsByNormalizedTitleAndNormalizedAuthor(
+      String normalizedTitle, String normalizedAuthor);
 
   List<Book> findByTitleContainingIgnoreCaseAndAuthorContainingIgnoreCase(
       String title, String author);

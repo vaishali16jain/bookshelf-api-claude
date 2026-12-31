@@ -31,7 +31,7 @@ class BookServiceTest {
 
   @Test
   void createSavesBookWhenValidAndNotDuplicate() {
-    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
         .thenReturn(false);
     when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -68,7 +68,7 @@ class BookServiceTest {
 
   @Test
   void createThrowsDuplicateBookExceptionWhenAlreadyExists() {
-    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
         .thenReturn(true);
 
     assertThatThrownBy(() -> bookService.create("Dune", "Frank Herbert"))
@@ -78,7 +78,7 @@ class BookServiceTest {
 
   @Test
   void createPropagatesDataIntegrityViolationWhenRaceSlipsPastPreCheck() {
-    when(bookRepository.existsByTitleIgnoreCaseAndAuthorIgnoreCase("Dune", "Frank Herbert"))
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
         .thenReturn(false);
     when(bookRepository.save(any(Book.class)))
         .thenThrow(new DataIntegrityViolationException("simulated constraint violation"));
@@ -169,5 +169,41 @@ class BookServiceTest {
     assertThatThrownBy(() -> bookService.delete("missing"))
         .isInstanceOf(BookNotFoundException.class)
         .hasMessage("no book present");
+  }
+
+  @Test
+  void createTrimsTitleAndAuthorBeforeCheckingAndSaving() {
+    when(bookRepository.existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert"))
+        .thenReturn(true);
+
+    assertThatThrownBy(() -> bookService.create(" Dune ", "\tFrank Herbert "))
+        .isInstanceOf(DuplicateBookException.class);
+
+    verify(bookRepository).existsByNormalizedTitleAndNormalizedAuthor("dune", "frank herbert");
+  }
+
+  @Test
+  void createStoresTrimmedValues() {
+    when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+    Book result = bookService.create("  Dune ", " Frank Herbert  ");
+
+    assertThat(result.getTitle()).isEqualTo("Dune");
+    assertThat(result.getAuthor()).isEqualTo("Frank Herbert");
+  }
+
+  @Test
+  void updateAuthorStoresTrimmedAuthor() {
+    when(bookRepository.findById("1")).thenReturn(Optional.of(new Book("Dune", "Old")));
+    when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+    assertThat(bookService.updateAuthor("1", "  New Author ").getAuthor()).isEqualTo("New Author");
+  }
+
+  @Test
+  void lengthLimitAppliesToTrimmedValue() {
+    when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+    assertThat(bookService.create(" " + "a".repeat(255) + " ", "Author").getTitle()).hasSize(255);
   }
 }

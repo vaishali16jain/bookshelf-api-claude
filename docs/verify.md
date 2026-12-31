@@ -695,3 +695,18 @@ None in `src/main` or `src/test`. Only this dated section was appended to
 **Status: Step 7 rerun complete; ready for Step 8, carrying forward the same
 pre-existing tomcat-embed-core/httpclient5 OSV finding as a separate
 maintenance follow-up (unchanged from 2026-12-28).**
+
+
+## 2026-12-31 correction (post-merge review)
+
+Earlier entries in this file are dated records and are left as written. Corrections:
+
+- Test counts of "52" were CI-only; see `docs/pr.md` "2026-12-31 correction". Current local run:
+  60 tests, 0 failures, with environment Windows 11, JDK 17, Maven 3.9.9, visible Chrome.
+- The claim that `BookConcurrencyTest` "forces both requests past the pre-check" is wrong: the
+  `CyclicBarrier` is awaited before `mockMvc.perform`. Design-review finding #4 is satisfied by
+  `BookConstraintRejectionTest` (pre-check stubbed to miss, real H2 constraint, asserts
+  `400 "record already exist"` and one row).
+- Dependency Safety is now **Pass** (OSV audit exit 0 after the Tomcat and httpclient5 bumps).
+- Going forward, every design-review decision marked Fixed/Accepted must cite the exact code line
+  that satisfies it, and every test count must name its environment.
