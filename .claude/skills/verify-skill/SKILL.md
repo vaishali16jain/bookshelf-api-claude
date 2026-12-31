@@ -34,3 +34,5 @@ You generate and run a comprehensive verification suite for the completed change
 - Design-review decisions are reflected or tracked.
 - Implementation plan status is consistent with completed work.
 - Final output documents include real evidence instead of fabricated or paraphrased test results.
+- Every design-review decision marked fixed/accepted is cross-checked against a cited code line or test.
+- A rerun with no changes appends a one-line dated note to `docs/verify.md`, not a full section.

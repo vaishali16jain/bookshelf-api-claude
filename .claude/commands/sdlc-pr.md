@@ -1,5 +1,6 @@
 ---
 description: Run Step 8 (PR) directly via the pr-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx>"
 ---
 
 Use the pr-agent for the following story: $ARGUMENTS

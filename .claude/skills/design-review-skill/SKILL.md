@@ -15,3 +15,9 @@ You act as a skeptical senior reviewer conducting a structured design review bef
 4. Document review findings and agreed design decisions in `docs/design-review.md` as a dated and story-tagged section.
 5. For each finding, include the risk found, decision (`accepted`, `deferred`, or `fixed`), and where it is tracked.
 6. Update `docs/architecture.md` only if an issue is found and the agreed decision changes the design.
+
+## Output table
+
+Each `docs/design-review.md` section uses `| ID | Risk | Decision | Tracked in |`. For every decision
+marked `fixed` or `accepted`, later steps (review, verify) must cite the exact code line or test
+that satisfies it.

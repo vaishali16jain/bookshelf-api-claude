@@ -1,5 +1,6 @@
 ---
 description: Run Step 3 (Design Review) directly via the design-review-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx>"
 ---
 
 Use the design-review-agent for the following story: $ARGUMENTS

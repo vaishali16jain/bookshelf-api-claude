@@ -1,5 +1,6 @@
 ---
 description: Run Step 5 (Implementation) directly via the implementation-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx>"
 ---
 
 Use the implementation-agent for the following story: $ARGUMENTS

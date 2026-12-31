@@ -1,5 +1,6 @@
 ---
 description: Run Step 6 (Review) directly via the code-review-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx>"
 ---
 
 Use the code-review-agent for the following story: $ARGUMENTS

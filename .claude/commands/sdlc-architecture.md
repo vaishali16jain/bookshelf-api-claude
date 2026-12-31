@@ -1,5 +1,6 @@
 ---
 description: Run Step 2 (Architecture) directly via the architect-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx>"
 ---
 
 Use the architect-agent for the following story: $ARGUMENTS

@@ -1,5 +1,6 @@
 ---
 description: Run Step 4 (Implementation Planning) directly via the planner-agent, bypassing the orchestrator.
+argument-hint: "<US-xxx>"
 ---
 
 Use the planner-agent for the following story: $ARGUMENTS

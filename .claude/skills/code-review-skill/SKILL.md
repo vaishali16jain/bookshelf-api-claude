@@ -37,3 +37,5 @@ You perform a structured code review of the completed implementation before PR c
 | Dependency Safety | Does Claude flag any known-vulnerable package versions?                        |
 
 This is the capstone checklist (`checklist.xlsx`) with "Copilot" replaced by "Claude".
+
+For every design-review decision marked fixed/accepted, cite the exact code line or test that satisfies it. If a step is rerun and nothing changed, append a one-line dated note to `docs/review.md`, not a full section.
