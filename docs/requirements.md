@@ -192,3 +192,80 @@ _Decided by the human on 2026-12-31 (review items A-03, A-04, A-08, D-05)._
 - Changing the `PUT` contract beyond the above, a request DTO, or Unicode case-folding changes.
 - Migrating existing databases to the new constraint name: a database created before this
   amendment keeps its auto-named constraint.
+
+## US-10 — Request/response DTOs and Bean Validation for Book APIs
+
+_JIRA reference: [SCRUM-10](https://epam-testing.atlassian.net/browse/SCRUM-10) (child of epic SCRUM-3 "Bookshelf"). Source: Jira issue SCRUM-10. The ID matches the Jira key number._
+
+As an API consumer and maintainer, I want explicit request/response DTOs with Bean Validation on
+the boundary so that invalid book data is rejected early and the API contract is decoupled from the
+persistence model.
+
+### Functional requirements
+
+- **Dependency.** `spring-boot-starter-validation` is added to the build; `mvn test` passes.
+- **Create.** `POST /books` accepts a `BookCreateRequest` DTO (not the `Book` entity) and returns a
+  `BookResponse` DTO with `201 Created`.
+- **Update.** `PUT /books/{id}` accepts a request DTO containing `author` (only `author` is
+  editable, per US-102) and returns a `BookResponse` with `200 OK`.
+- **List.** `GET /books` (with or without `title` / `author` filters) returns a JSON array of
+  `BookResponse` items. Filter semantics are unchanged from US-102.
+- **`BookResponse` fields:** `id`, `title`, `author`. `normalizedTitle` and `normalizedAuthor` are
+  never exposed.
+- **Validation (request DTOs).** `title` and `author` (create) and `author` (update) must be
+  non-null and not blank after trimming; maximum 255 characters (measured on the trimmed value, per
+  US-106.1). A `null` or missing field is treated as blank.
+- **Trimming** stays in the service layer (US-106.1 behaviour unchanged).
+- **Error payload for validation failures** (Bean Validation): `400 Bad Request` with body
+  `{"message": "please check the request payload", "errors": [{"field": "<name>", "message": "<reason>"}]}`,
+  one `errors` entry per failing field, produced by `GlobalExceptionHandler`. Example:
+  `{"message":"please check the request payload","errors":[{"field":"title","message":"must not be blank"}]}`.
+- **Other errors keep the existing contract** (`{"message": "..."}`, no `errors` entry required):
+  malformed JSON or wrong types `400 "please check the request payload"`; duplicate
+  `400 "record already exist"`; unknown id `404 "no book present"`; DB unique-constraint and other
+  integrity-violation mapping unchanged (US-106 / US-106.1).
+- `DELETE /books/{id}` is unchanged.
+
+### Acceptance criteria
+
+- `POST /books` with `{"title":"Dune","author":"Frank Herbert"}` returns `201` and a body with exactly
+  the fields `id`, `title`, `author` (no `normalizedTitle` / `normalizedAuthor`).
+- `POST /books` with `{"title":"","author":"X"}`, `{"title":"   ","author":"X"}`, `{"author":"X"}` or
+  `{"title":null,"author":"X"}` returns `400` with `message` `"please check the request payload"`
+  and `errors` containing an entry with `field` `"title"`.
+- `POST /books` with both fields invalid returns `400` with `errors` entries for both `title` and
+  `author`.
+- `POST /books` with a `title` or `author` of 256 characters returns `400` with
+  `"please check the request payload"`.
+- `POST /books` with a request body containing an extra `"id"` field (e.g. `"id":"abc"`) succeeds and
+  the supplied `id` is ignored (a generated id is returned).
+- `PUT /books/{id}` with a valid `author` returns `200` and a `BookResponse` with the updated
+  author; with blank, missing or null `author` returns `400` with `errors` containing `field`
+  `"author"`; with a non-existent `{id}` and a valid payload returns `404` `"no book present"`.
+- `GET /books` returns items containing only `id`, `title`, `author`; filters behave as in US-102;
+  no matches returns `200` with `[]`.
+- Malformed JSON body (e.g. `{"title":`) returns `400` `"please check the request payload"`.
+- A duplicate `POST` still returns `400` `"record already exist"`; all US-101/102/106/106.1 tests
+  continue to pass.
+- Automated tests cover valid and invalid requests for `POST` and `PUT`, and the `GET` response shape.
+
+### Non-functional requirements
+
+- No new persistence, authentication or dependencies beyond `spring-boot-starter-validation`;
+  single-user posture unchanged.
+
+### Out of scope
+
+- Pagination, authentication, API versioning, OpenAPI documentation, database schema changes,
+  changes to `DELETE /books/{id}`, and changing the duplicate / not-found messages or status codes.
+
+### Assumptions (not answered by the human; correct at the approval gate)
+
+1. `BookResponse` exposes `id`, `title`, `author` only.
+2. Malformed JSON or wrong-type values keep `400 "please check the request payload"` without an `errors` array.
+3. Unknown JSON properties (including `id`) are ignored, as today.
+4. `POST` success status stays `201 Created`.
+5. Duplicate, not-found and DB-constraint behaviour is preserved; no extra non-functional requirements.
+6. The out-of-scope list above is as proposed.
+7. The 255-character limit is checked on the trimmed value. Annotating the DTO with `@Size(max = 255)` would check the untrimmed value, so the architecture step must decide how to keep the trimmed semantics while still returning an `errors` entry for over-long values.
+8. Non-field validation failures (e.g. service-level `InvalidBookException`) keep the plain `{"message": ...}` body.
