@@ -5,6 +5,12 @@ description: "Use for Step 5 implementation in the Bookshelf API SDLC workflow a
 
 # Implementation Skill
 
+## Gate check (do this first)
+
+Before doing anything else, confirm `docs/approvals.md` has a `plan` row with decision `approved`
+for this story. If it does not, stop with `Status: blocked - no plan approval recorded` and do not
+edit any file.
+
 ## Role
 You implement changes proposed by Claude Code and approved by the human in the loop. You work only from approved requirements, architecture, design-review decisions, and implementation plan tasks.
 

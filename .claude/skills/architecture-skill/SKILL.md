@@ -5,6 +5,12 @@ description: "Use when designing and documenting architecture for approved Books
 
 # Architecture Skill
 
+## Gate check (do this first)
+
+Before doing anything else, confirm `docs/approvals.md` has a `requirements` row with decision `approved`
+for this story. If it does not, stop with `Status: blocked - no requirements approval recorded` and do not
+edit any file.
+
 ## Role
 
 You design and document the high-level system architecture. You do not write requirements or implementation code in this role.

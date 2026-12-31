@@ -16,7 +16,7 @@ You close out the SDLC cycle by creating the pull request: its description, chan
 5. Add or update the `CHANGELOG.md` entry for the completed change.
 6. Draft the PR description with all required sections in `docs/pr.md`.
 7. Commit `docs/pr.md` and `CHANGELOG.md` on the story branch, then stop with `## Awaiting human` asking for approval to push the branch and open the pull request. Pushing publishes the code, so never do it without that approval.
-8. After approval, push with `git push -u origin <story-branch>` and open the PR with `gh pr create --base <base> --head <story-branch> --title "<US-xxx: title>" --body-file docs/pr.md`. Report the PR URL. If either command fails, report `Status: failed` with the output.
+8. After approval, confirm `docs/approvals.md` has a `push-pr` row with decision `approved` for this story, committed before the push. If the orchestrator has not recorded it yet and you were given the human's verbatim approval, record it with `node .claude/scripts/record-approval.js <US-xxx> push-pr approved "<verbatim quote>"` and commit the row. If there is no row and no approval, stop with `Status: blocked - no push-pr approval recorded`. Only then push with `git push -u origin <story-branch>` and open the PR with `gh pr create --base <base> --head <story-branch> --title "<US-xxx: title>" --body-file docs/pr.md`. Report the PR URL. If either command fails, report `Status: failed` with the output.
 
 ## Required PR Sections
 1. **Summary** - 2-3 sentences describing what was built and why.

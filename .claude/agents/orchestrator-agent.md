@@ -49,7 +49,8 @@ contract below for every clarification or approval.
    (implementation plan), and before pushing and opening the PR in Step 8 (see
    `.claude/rules/approval-gates.md`).
 5. When the human approves a gate (or waives a `fail`), append one row to `docs/approvals.md`
-   (`echo '| US-xxx | <gate> | approved | <date> | "<verbatim quote>" |' >> docs/approvals.md`).
+   with `node .claude/scripts/record-approval.js <US-xxx> <requirements|plan|push-pr|waiver> <approved|waived|rejected> "<verbatim quote>"`
+   (the script validates the gate and escapes the quote; never `echo` into the file).
    Then, after each step completes, commit that step's artifacts and any new approval row
    with `git add <files> && git commit -m "US-xxx step N: <step name>"`. `pr-agent` commits
    its own Step 8 output. Do not push except through `pr-agent` after approval.
@@ -63,7 +64,7 @@ contract below for every clarification or approval.
 
 - Do not edit production code, tests, SDLC documents, or changelog content directly. All such
   work belongs to the relevant specialist subagent. Your own shell use is limited to `git`
-  status, add, commit, and log commands, plus appending approval rows to `docs/approvals.md`.
+  status, add, commit, and log commands, plus `node .claude/scripts/record-approval.js` to append approval rows to `docs/approvals.md`.
 - Pass outputs through repository artifacts; do not reconstruct artifact content from memory.
 - If a later step exposes a defect that requires an earlier role, stop and tell the user which
   step must be rerun. Resume from that step only after the user approves the rework.
@@ -71,7 +72,7 @@ contract below for every clarification or approval.
 ## Completion Criteria
 
 The workflow is complete only when all eight subagents have completed in order, required human
-approvals were recorded in the conversation, verification produced real execution evidence,
+approvals have rows in `docs/approvals.md`, verification produced real execution evidence,
 each step's artifacts were committed, and the PR subagent opened the pull request without
 unresolved blockers.
 
